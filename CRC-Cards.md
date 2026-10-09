@@ -19,11 +19,16 @@
 ### CampsiteDB
 |Responsibilities|Collaborators|
 |---|---|
-|Stores a list of all Campsites| |
+|Stores a list of all Campsites in Firestore| CampsiteFirebaseConnector |
 |Creates a new campsite with name, location, description, maximum occupancy, map location and tags| Campsite|
 |Updates values of a campsite|  |
 |Reads values of a campsite| |
 |Deletes a campsite| |
+
+### CampsiteFirebaseConnector
+|Responsibilities|Collaborators|
+|---|---|
+|Connects to the Firebase Firestore database| CampsiteDB|
 
 ### CampsiteController
 |Responsibilities|Collaborators|
@@ -46,8 +51,11 @@
 |Allows the campsite owner to update details of a campsite| |
 |Display a filtered list of campsites| |
 
-## QRCode
-Placeholder
+### CampsiteQRCode
+|Responsibilities|Collaborators|
+|---|---|
+|Scans a QR code| |
+|Redirect to campsite details page| CampsiteView|
 
 ## Lottery
 Placeholder
