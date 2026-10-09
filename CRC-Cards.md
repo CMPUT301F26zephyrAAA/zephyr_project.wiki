@@ -19,16 +19,17 @@
 ### CampsiteDB
 |Responsibilities|Collaborators|
 |---|---|
-|Creates a new campsite with name, location, description, maximum occupancy, map location and tags| |
-|Updates values of a campsite| Campsite |
+|Stores a list of all Campsites| |
+|Creates a new campsite with name, location, description, maximum occupancy, map location and tags| Campsite|
+|Updates values of a campsite|  |
 |Reads values of a campsite| |
 |Deletes a campsite| |
 
 ### CampsiteController
 |Responsibilities|Collaborators|
 |---|---|
-|Stores a list of all Campsites| CampsiteDB |
-|Filters campsites by search query string| CampsiteView|
+|Get list of all Campsites| CampsiteDB|
+|Filters campsites by search query string| CampsiteView |
 |Filters campsites by location| |
 |Filters campsites by date| |
 |Filters campsites by number of guests| | 
@@ -39,10 +40,10 @@
 ### CampsiteView
 |Responsibilities|Collaborators|
 |---|---|
-|Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteDB|
+|Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
 |Displays all details of a specific campsite| |
 |Allows the user to join a lottery| LotteryList(?) |
-|Allows the campsite owner to update details of a campsite| CampsiteController|
+|Allows the campsite owner to update details of a campsite| |
 |Display a filtered list of campsites| |
 
 ## QRCode
