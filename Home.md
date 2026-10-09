@@ -10,11 +10,11 @@ Welcome to the zephyr_project wiki!
 |psumesh|prernasumesh|
 
 ## Project Milestones
-# Part 1
+### Part 1
 Placeholder Text
-# Part 2
+### Part 2
 Placeholder Text
-# Part 3
+### Part 3
 Placeholder Text
-# Part 4
+### Part 4
 Placeholder Text
