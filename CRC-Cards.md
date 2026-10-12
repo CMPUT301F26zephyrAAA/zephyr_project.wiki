@@ -58,7 +58,13 @@
 |Redirect to campsite details page| CampsiteView|
 
 ## Lottery
-Placeholder
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the number of lottery winners| |
+|Holds the optional waitlist capacity||
+|Holds campsites listed in this lottery|Campsite|
+|Updates lottery settings||
+|Draws winners when registration closes and stores them|WaitingList|
 
 ## WaitingList
 Placeholder
