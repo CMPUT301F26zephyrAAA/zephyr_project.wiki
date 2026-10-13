@@ -20,6 +20,7 @@
 |Holds the allowed winner amount of the campsite| |
 |Holds the rating of the campsite| |
 |Holds the rules & policies of the campsite| |
+|Holds the optional promo image(s) path(s)| |
 
 ### CampsiteDB
 |Responsibilities|Collaborators|
@@ -54,6 +55,8 @@
 |Show button to owner to register campsite| |
 |Display a filtered list of campsites| |
 |Show button to owner to generate QR code to campsite details|CampsiteQRCode|
+|Show button to owner to add optional promo image(s) to campsite||
+|Show button to admin to remove optional promo image(s)||
 
 ### CampsiteQRCode
 |Responsibilities|Collaborators|
@@ -96,6 +99,8 @@ Placeholder //move registration/booking periods storage down?
 |---|---|
 |Stores a list of all accounts in Firebase|FirebaseConnector|
 |Create a new account with device ID, name, email, phone number, account type|Account|
+|Updates account details|AccountsController|
+|Deletes an account||
 
 ### AccountsController
 |Responsibilities|Collaborators|
@@ -103,6 +108,7 @@ Placeholder //move registration/booking periods storage down?
 |Get a list of all accounts|AccountDB|
 |Filter list of accounts by user type||
 |Delete a certain profile||
+|Adds a profile image||
 |Delete a certain image on profile||
 
 ### AccountsView
