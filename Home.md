@@ -13,9 +13,11 @@ Welcome to the zephyr_project wiki!
 ### Part 1
 Settled on group members
 ### Part 2
-[CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)\n
-UI Mockup\n
-User Stories\n
+[CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
+
+UI Mockup
+
+User Stories
 ### Part 3
 Placeholder Text
 ### Part 4
