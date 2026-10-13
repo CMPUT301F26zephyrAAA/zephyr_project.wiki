@@ -1,3 +1,8 @@
+### FirebaseConnector
+|Responsibilities|Collaborators|
+|---|---|
+|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB|
+
 ## Campsites
 ### Campsite
 |Responsibilities|Collaborators|
@@ -25,11 +30,6 @@
 |Reads values of a campsite| |
 |Deletes a campsite| |
 
-### FirebaseConnector
-|Responsibilities|Collaborators|
-|---|---|
-|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB|
-
 ### CampsiteController
 |Responsibilities|Collaborators|
 |---|---|
@@ -41,19 +41,24 @@
 |Filters campsites by owner| |
 |Adds a campsite to the database|  |
 |Modify the detail field(s) of a given campsite| | 
+|Add a campsite||
+|Delete a campsite||
 
 ### CampsiteView
 |Responsibilities|Collaborators|
 |---|---|
 |Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
 |Displays all details of a specific campsite| |
-|Allows the user to join a lottery| LotteryList(?) |
-|Allows the campsite owner to update details of a campsite| |
+|Show button to entrant/admin to join lottery| LotteryList(?) |
+|Show button to owner to update details on campsite| |
+|Show button to owner to register campsite| |
 |Display a filtered list of campsites| |
+|Show button to owner to generate QR code to campsite details|CampsiteQRCode|
 
 ### CampsiteQRCode
 |Responsibilities|Collaborators|
 |---|---|
+|Generates a QR code| CampsiteView|
 |Scans a QR code| |
 |Redirect to campsite details page| CampsiteView|
 
@@ -89,12 +94,22 @@ Placeholder //move registration/booking periods storage down?
 ### AccountsDB
 |Responsibilities|Collaborators|
 |---|---|
-|Holds a list of all accounts in Firebase|FirebaseConnector|
+|Stores a list of all accounts in Firebase|FirebaseConnector|
 |Create a new account with device ID, name, email, phone number, account type|Account|
-|(Admins only) Remove a certain profile||
-|(Admins only) Remove profile images||
+
+### AccountsController
+|Responsibilities|Collaborators|
+|---|---|
+|Get a list of all accounts|AccountDB|
+|Filter list of accounts by user type||
+|Delete a certain profile||
+|Delete a certain image on profile||
 
 ### AccountsView
 |Responsibilities|Collaborators|
 |---|---|
-|Display a list of all profiles|AccountsDB|
+|Display a list of profiles|AccountsController|
+|Display a list of filtered profiles||
+|Displays detail of a profile||
+|Show button to admin to delete profile||
+|Show button to admin to delete image on profile||
