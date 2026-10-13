@@ -25,10 +25,10 @@
 |Reads values of a campsite| |
 |Deletes a campsite| |
 
-### CampsiteFirebaseConnector
+### FirebaseConnector
 |Responsibilities|Collaborators|
 |---|---|
-|Connects to the Firebase Firestore database| CampsiteDB|
+|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB|
 
 ### CampsiteController
 |Responsibilities|Collaborators|
@@ -89,7 +89,8 @@ Placeholder //move registration/booking periods storage down?
 ### AccountsDB
 |Responsibilities|Collaborators|
 |---|---|
-|Holds a list of all accounts|Account|
+|Holds a list of all accounts in Firebase|FirebaseConnector|
+|Create a new account with device ID, name, email, phone number, account type|Account|
 |(Admins only) Remove a certain profile||
 |(Admins only) Remove profile images||
 
