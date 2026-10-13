@@ -11,7 +11,7 @@
 |Holds the location of the campsite | |
 |Holds the description of the campsite| |
 |Holds the maximum occupancy of the campsite| |
-|Holds the map location of the campsite| |
+|Holds the map location/geolocation of the campsite| |
 |Holds the optional image of the campsite| |
 |Holds the tags of the campsite| |
 |Holds the owner of the campsite| |
@@ -27,7 +27,7 @@
 |---|---|
 |Stores a list of all Campsites in Firestore| FirebaseConnector |
 |Creates a new campsite with name, location, description, maximum occupancy, map location and tags| Campsite|
-|Updates values of a campsite|  |
+|Updates values of a campsite| CampsiteController |
 |Reads values of a campsite| |
 |Deletes a campsite| |
 
@@ -41,7 +41,7 @@
 |Filters campsites by number of guests| | 
 |Filters campsites by owner| |
 |Adds a campsite to the database|  |
-|Modify the detail field(s) of a given campsite| | 
+|Modify the detail field(s) of a given campsite| CampsiteDB, CampsiteView| 
 |Add a campsite||
 |Delete a campsite||
 
@@ -51,7 +51,7 @@
 |Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
 |Displays all details of a specific campsite| |
 |Show button to entrant/admin to join lottery| LotteryList(?) |
-|Show button to owner to update details on campsite| |
+|Show button to owner to update details on campsite| CampsiteController|
 |Show button to owner to register campsite| |
 |Display a filtered list of campsites| |
 |Show button to owner to generate QR code to campsite details|CampsiteQRCode|
@@ -63,7 +63,7 @@
 |---|---|
 |Generates a QR code| CampsiteView|
 |Scans a QR code| |
-|Redirect to campsite details page| CampsiteView|
+|Redirect to campsite details page||
 
 ## Lottery
 |Responsibilities|Collaborators|
@@ -105,17 +105,21 @@ Placeholder //move registration/booking periods storage down?
 ### AccountsController
 |Responsibilities|Collaborators|
 |---|---|
-|Get a list of all accounts|AccountDB|
+|Get a list of all accounts|AccountDB, AccountsView|
 |Filter list of accounts by user type||
+|Gets current user profile||
 |Delete a certain profile||
 |Adds a profile image||
 |Delete a certain image on profile||
+|Update details of a profile||
 
 ### AccountsView
 |Responsibilities|Collaborators|
 |---|---|
 |Display a list of profiles|AccountsController|
 |Display a list of filtered profiles||
+|Display self profile details||
 |Displays detail of a profile||
+|Show button to update profile||
 |Show button to admin to delete profile||
 |Show button to admin to delete image on profile||
