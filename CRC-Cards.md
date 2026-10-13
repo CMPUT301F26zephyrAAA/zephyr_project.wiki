@@ -7,7 +7,8 @@
 ### Campsite
 |Responsibilities|Collaborators|
 |---|---|
-|Holds the name of the campsite|  |
+|Holds a (auto-assigned) campsite ID||
+|Holds the name of the campsite|CampsiteDB|
 |Holds the location of the campsite | |
 |Holds the description of the campsite| |
 |Holds the maximum occupancy of the campsite| |
@@ -41,9 +42,9 @@
 |Filters campsites by number of guests| | 
 |Filters campsites by owner| |
 |Adds a campsite to the database|  |
-|Modify the detail field(s) of a given campsite| CampsiteDB, CampsiteView| 
+|Modify the detail field(s) of a given campsite|| 
 |Add a campsite||
-|Delete a campsite||
+|Delete a campsite|DatesController|
 
 ### CampsiteView
 |Responsibilities|Collaborators|
@@ -51,7 +52,7 @@
 |Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
 |Displays all details of a specific campsite| |
 |Show button to entrant/admin to join lottery| LotteryList(?) |
-|Show button to owner to update details on campsite| CampsiteController|
+|Show button to owner to update details on campsite||
 |Show button to owner to register campsite| |
 |Display a filtered list of campsites| |
 |Show button to owner to generate QR code to campsite details|CampsiteQRCode|
@@ -81,13 +82,48 @@ Placeholder
 Placeholder 
 
 ## Calendar
-Placeholder //move registration/booking periods storage down?
+### Dates
+|Responsibilities|Collaborators|
+|---|---|
+|Holds campsite ID||
+|Holds dates that campsite is available for (campsite booking period)||
+|Holds dates that campsite is booked for||
+|Holds lottery dates for the campsite||
+|Holds campsite registration period||
+|Holds user ID who booked the campsite||
+|Holds booking status (active/cancelled)||
+
+### DatesDB
+|Responsibilities|Collaborators|
+|---|---|
+|Stores a list of all dates related to campsites in Firebase| FirebaseConnector|
+|Adds details about a campsite booking||
+|Updates dates about a campsite||
+|Deletes a campsite|CampsiteController|
+
+### DatesController 
+|Responsibilities|Collaborators|
+|---|---|
+|Gets booked dates for a certain campsite|DatesView|
+|Gets lottery dates for a certain campsite||
+|Gets a list of all bookings for a campsite and the user who booked||
+|Gets a list of all canceled bookings for a campsite and its user||
+|Updates registration period of a campsite|DatesDB|
+|Updates lottery period of a campsite|LotteryController(?)|
+
+### DatesView
+|Responsibilities|Collaborators|
+|---|---|
+|Shows booked dates on a calendar of a given campsite|DatesController|
+|Shows lottery dates on a calendar of a given campsite||
+|Allows owner to modify lottery dates of a given campsite||
+|Allows owner to modify registration dates of a given campsite||
 
 ## Accounts
 ### Account
 |Responsibilities|Collaborators|
 |---|---|
-|Holds user device ID||
+|Holds user device ID|AccountsDB|
 |Holds user name||
 |Holds user email||
 |Holds user phone number||
@@ -105,9 +141,9 @@ Placeholder //move registration/booking periods storage down?
 ### AccountsController
 |Responsibilities|Collaborators|
 |---|---|
-|Get a list of all accounts|AccountDB, AccountsView|
-|Filter list of accounts by user type||
-|Gets current user profile||
+|Get a list of all accounts|AccountsDB|
+|Filter list of accounts by user type|AccountsView|
+|Gets user profile by device ID|DatesController|
 |Delete a certain profile||
 |Adds a profile image||
 |Delete a certain image on profile||
@@ -121,5 +157,6 @@ Placeholder //move registration/booking periods storage down?
 |Display self profile details||
 |Displays detail of a profile||
 |Show button to update profile||
+|Show button to toggle notification preferences||
 |Show button to admin to delete profile||
 |Show button to admin to delete image on profile||
