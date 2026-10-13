@@ -1,7 +1,7 @@
 ### FirebaseConnector
 |Responsibilities|Collaborators|
 |---|---|
-|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB|
+|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB, DatesDB|
 
 ## Campsites
 ### Campsite
