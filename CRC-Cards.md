@@ -36,6 +36,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Get list of all Campsites| CampsiteDB|
+|Get campsite by ID|DatesController|
 |Filters campsites by search query string| CampsiteView |
 |Filters campsites by location| |
 |Filters campsites by date| |
@@ -97,18 +98,18 @@ Placeholder
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all dates related to campsites in Firebase| FirebaseConnector|
-|Adds details about a campsite booking||
+|Adds details about a campsite|Dates|
 |Updates dates about a campsite||
 |Deletes a campsite|CampsiteController|
 
 ### DatesController 
 |Responsibilities|Collaborators|
 |---|---|
-|Gets booked dates for a certain campsite|DatesView|
-|Gets lottery dates for a certain campsite||
-|Gets a list of all bookings for a campsite and the user who booked||
-|Gets a list of all canceled bookings for a campsite and its user||
-|Updates registration period of a campsite|DatesDB|
+|Gets booked dates for a certain campsite by ID|DatesView|
+|Gets lottery dates for a certain campsite by ID|DatesDB|
+|Gets a list of all bookings for a campsite and the user who booked|CampsiteController|
+|Gets a list of all canceled bookings for a campsite and its user|AccountsController|
+|Updates registration period of a campsite||
 |Updates lottery period of a campsite|LotteryController(?)|
 
 ### DatesView
