@@ -24,7 +24,7 @@
 ### CampsiteDB
 |Responsibilities|Collaborators|
 |---|---|
-|Stores a list of all Campsites in Firestore| CampsiteFirebaseConnector |
+|Stores a list of all Campsites in Firestore| FirebaseConnector |
 |Creates a new campsite with name, location, description, maximum occupancy, map location and tags| Campsite|
 |Updates values of a campsite|  |
 |Reads values of a campsite| |
