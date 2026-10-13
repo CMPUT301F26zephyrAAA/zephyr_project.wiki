@@ -11,7 +11,7 @@ Welcome to the zephyr_project wiki!
 
 ## Project Milestones
 ### Part 1
-Settled on group members
+[Created main repo](https://github.com/CMPUT301F26zephyrAAA/zephyr_project) and added [team.txt](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/blob/main/doc/team.txt)
 ### Part 2
 [CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
 
