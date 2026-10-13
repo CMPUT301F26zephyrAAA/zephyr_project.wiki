@@ -11,9 +11,11 @@ Welcome to the zephyr_project wiki!
 
 ## Project Milestones
 ### Part 1
-Placeholder Text
+Settled on group members
 ### Part 2
-Placeholder Text
+[CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
+UI Mockup
+User Stories
 ### Part 3
 Placeholder Text
 ### Part 4
