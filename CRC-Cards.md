@@ -76,4 +76,24 @@ Placeholder
 Placeholder //move registration/booking periods storage down?
 
 ## Accounts
-Placeholder
+### Account
+|Responsibilities|Collaborators|
+|---|---|
+|Holds user device ID||
+|Holds user name||
+|Holds user email||
+|Holds user phone number||
+|Holds user notification preference (true/false)||
+|Holds user type||
+
+### AccountsDB
+|Responsibilities|Collaborators|
+|---|---|
+|Holds a list of all accounts|Account|
+|(Admins only) Remove a certain profile||
+|(Admins only) Remove profile images||
+
+### AccountsView
+|Responsibilities|Collaborators|
+|---|---|
+|Display a list of all profiles|AccountsDB|
