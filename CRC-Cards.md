@@ -112,7 +112,42 @@
 |Shows the lottery's winners to the owner after the draw| |
 
 ## WaitingList
-Placeholder
+### WaitingList
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the lottery ID it belongs to| Lottery |
+|Holds the account IDs of entrants who joined| Account|
+|Adds an entrant if registration is open and the list is not full| WaitingListController |
+|Rejects duplicate entrants| |
+|Removes an entrant| |
+|Reports its size and whether it is full| |
+
+### WaitingListDB
+|Responsibilities|Collaborators|
+|---|---|
+|Stores waiting list entries in Firestore| FirebaseConnector |
+|Creates an entry with Lottery ID, account ID, and join timestamp| WaitingList|
+|Deletes an entry when an entrant leaves| WaitingListController |
+|Reads all entries for a lottery| |
+
+### WaitingListController
+|Responsibilities|Collaborators|
+|---|---|
+|Adds an entrant to a lottery's waiting list| WaitingListDB |
+|Removes an entrant from a waiting list| WaitingList|
+|Checks whether an entrant is already on a waiting list| LotteryController |
+|Returns the full entrant pool for the random draw| WaitingListView |
+|Returns the entrant list for the campsite owner| |
+
+
+### WaitingListView
+|Responsibilities|Collaborators|
+|---|---|
+|Shows a "Leave Waiting List" button to entrants who have joined| WaitingListController |
+|Shows the number of entrants on the list||
+|Shows the full entrant list to the campsite owner| |
+|Shows win/loss status after the draw| |
+
 
 ## ReservationList
 Placeholder 
