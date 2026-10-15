@@ -73,43 +73,39 @@
 |---|---|
 |Holds a lottery ID| |
 |Holds the campsites listed in this lottery| Campsite|
-|Holds the registration period| |
-|Holds the booking period| |
-|Holds the number of winners to draw| |
+|Reads the registration period, booking period, and winner amount from the campsite| Campsite|
 |Holds the optional waitlist capacity| |
-|Holds the owner of the lottery(campsite owner)| |
-|Updates lottery settings(periods, winner count, capacity)| |
-|Reports whether registration is open| |
-|Draws winners at the end of registration and stores them| WaitingList, ReservationList |
+|Reports whether registration is open|Campsite, DatesController |
+|Draws winners when registration closes and passes them on| WaitingList, ReservationList |
 
 
 ### LotteryDB
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all lotteries in Firestore| FirebaseConnector |
-|Creates a lottery with campsites, registration period, booking period, winner count and optional capacity| Lottery|
+|Creates a lottery for a campsite| Lottery|
 |Updates lottery settings| LotteryController |
 |Reads a lottery by ID| |
-|Deletes a lottery| |
+|Deletes a lottery| CampsiteController|
 
 ### LotteryController
 |Responsibilities|Collaborators|
 |---|---|
-|Gets all lotteries for a campsite| LotteryDB |
-|Gets the active lottery for a campsite| Lottery|
-|Creates a lottery for one or more campsites| WaitingListController |
-|Updates registration period, booking period, winner count and capacity| LotteryView |
-|Checks whether registration is open| |
-|Triggers the draw when registration closes|Lottery |
+|Gets all lotteries for a campsite| LotteryDB, Campsite Controller|
+|Gets the active lottery for a campsite| Lottery, DatesController|
+|Creates a lottery for one or more campsites| CampsiteController, LotteryDB |
+|Updates registration period, booking period, winner count and capacity| DatesController, LotteryView |
+|Checks whether registration is open| Lottery|
+|Triggers the draw when registration closes|WaitingListController, ReservationController |
 
 ### LotteryView
 |Responsibilities|Collaborators|
 |---|---|
-|Shows active lottery on the campsite details screen| LotteryController |
-|Shows a "Join Lottery" button to entrants when registration is open||
-|Shows the registration and booking periods on a calendar| |
-|Shows owner controls to create or edit a lottery listing| |
-|Shows the lottery's winners to the owner after the draw| |
+|Shows active lottery on the campsite details screen| CampsiteView, LotteryController |
+|Shows a "Join Lottery" button to entrants when registration is open|LotteryController, WaitingListController|
+|Shows the registration and booking periods on a calendar| DatesView |
+|Shows owner controls to create or edit a lottery listing| LotteryController |
+|Shows the lottery's winners to the owner after the draw| ReservationController|
 
 ## WaitingList
 ### WaitingList
@@ -118,7 +114,7 @@
 |Holds the lottery ID it belongs to| Lottery |
 |Holds the account IDs of entrants who joined| Account|
 |Holds the join timestamp of each entrant||
-|Adds an entrant if registration is open and the list is not full| WaitingListController |
+|Adds an entrant if registration is open and the list is not full| WaitingListController, Lottery |
 |Rejects duplicate entrants| |
 |Removes an entrant| |
 |Reports its size and whether it is full| |
@@ -134,31 +130,32 @@
 ### WaitingListController
 |Responsibilities|Collaborators|
 |---|---|
-|Adds an entrant to a lottery's waiting list| WaitingListDB |
-|Removes an entrant from a waiting list| WaitingList|
-|Checks whether an entrant is already on a waiting list| LotteryController |
-|Returns the full entrant pool for the random draw| Lottery, WaitingListView |
-|Returns the entrant list for the campsite owner| WaitingListView|
+|Adds an entrant to a lottery's waiting list| WaitingListDB, AccountsController, LotteryController |
+|Removes an entrant from a waiting list| WaitingListDB |
+|Checks whether an entrant is already on a waiting list| WaitingListDB |
+|Returns the full entrant pool for the random draw| Lottery |
+|Returns the entrant list for the campsite owner| WaitingListView, CampsiteController|
 
 
 ### WaitingListView
 |Responsibilities|Collaborators|
 |---|---|
 |Shows a "Leave Waiting List" button to entrants who have joined| WaitingListController |
-|Shows the number of entrants on the list||
-|Shows the full entrant list to the campsite owner| |
-|Shows win/loss status after the draw| |
+|Shows the number of entrants on the list|WaitingListController|
+|Shows the full entrant list to the campsite owner|WaitingListController, AccountsView |
+|Shows win/loss status after the draw|AccountsView |
 
 
 ## ReservationList
 ### ReservationList
 |Responsibilities|Collaborators|
 |---|---|
-|Holds the reservation records(campsiteID, account ID, booked dates, status)| Campsite, Account |
-|Adds a reservation when an entrant confirms a won spot| Lottery|
-|Changes status to cancelled or rejected| |
+|Holds the reservation records(campsiteID, account ID, booked dates, status)| Campsite, Lottery, Account |
+|Holds a reference to the booking record in Dates| Dates |
+|Adds a reservation when an entrant confirms a won spot| Dates, DatesController|
+|Changes status to cancelled or rejected| Dates |
 |Returns active, past, or cancelled reservations for an entrant or campsite|ReservationDB |
-|Exports a reservation list as CSV| |
+|Exports a reservation list as CSV| ReservationController|
 
 
 ### ReservationDB
@@ -172,20 +169,20 @@
 ### ReservationController
 |Responsibilities|Collaborators|
 |---|---|
-|Confirms a won reservation and checks it against DatesController availability| DatesController, ReservationDB |
-|Cancels a reservation| ReservationDB|
-|Rejects a reservation and triggers a refund|ReservationView |
-|Gets active, past and cancelled reservations| ReservationDB|
+|Confirms a won spots after checking availability| DatesController, ReservationDB, LotteryController |
+|Cancels a reservation| ReservationDB, DatesController|
+|Rejects a reservation and records the refund|ReservationDB, DatesController, AccountsController |
+|Gets active, past and cancelled reservations| ReservationDB, CampsiteController|
 |Generates the CSV export for a reservation list| ReservationView |
 
 
 ### ReservationView
 |Responsibilities|Collaborators|
 |---|---|
-|Shows an entrant's active and past reservations| ReservationController |
+|Shows an entrant's active and past reservations| ReservationController, AccountsView |
 |Shows a "Confirm" and "Decline" button after a win|ReservationController|
 |Shows a "Cancel Reservation" button to entrants| ReservationController|
-|Shows the owner's active, past, and cancelled reservation list| ReservationController|
+|Shows the owner's active, past, and cancelled reservation list| ReservationController, CampsiteView|
 |Shows a "Download CSV" button| ReservationController|
 
 
