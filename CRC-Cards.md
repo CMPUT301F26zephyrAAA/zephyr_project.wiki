@@ -68,6 +68,21 @@
 |Redirect to campsite details page||
 
 ## Lottery
+### Lottery
+|Responsibilities|Collaborators|
+|---|---|
+|Holds a lottery ID| Campsite |
+|Holds the campsites listed in this lottery| WaitingList|
+|Holds the registration period| ReservationList |
+|Holds the booking period| |
+|Holds the number of winners to draw| |
+|Holds the optional waitlist capacity| |
+|Holds the owner of the lottery(campsite owner)| |
+|Updates lottery settings(periods, winner count, capacity)| |
+|Reports whether registration is open| |
+|Draws winners at the end of registration and stores them| |
+
+
 ### LotteryDB
 |Responsibilities|Collaborators|
 |---|---|
