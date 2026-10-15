@@ -1,7 +1,7 @@
 ### FirebaseConnector
 |Responsibilities|Collaborators|
 |---|---|
-|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB, DatesDB|
+|Connects to the Firebase Firestore database| CampsiteDB, AccountsDB, DatesDB, LotteryDB, WaitingListDB, and ReservationDB|
 
 ## Campsites
 ### Campsite
@@ -91,7 +91,7 @@
 ### LotteryController
 |Responsibilities|Collaborators|
 |---|---|
-|Gets all lotteries for a campsite| LotteryDB, Campsite Controller|
+|Gets all lotteries for a campsite| LotteryDB, CampsiteController|
 |Gets the active lottery for a campsite| Lottery, DatesController|
 |Creates a lottery for one or more campsites| CampsiteController, LotteryDB |
 |Updates registration period, booking period, winner count and capacity| DatesController, LotteryView |
@@ -150,9 +150,9 @@
 ### ReservationList
 |Responsibilities|Collaborators|
 |---|---|
-|Holds the reservation records(campsiteID, account ID, booked dates, status)| Campsite, Lottery, Account |
+|Holds the reservation records (campsiteID, account ID)| Campsite, Lottery, Account |
 |Holds a reference to the booking record in Dates| Dates |
-|Is created by ReservationController when an entrant confirms a won spot|ReservationController|
+|Holds a reservation created when an entrant confirms a won spot|ReservationController|
 |Changes status to cancelled or rejected| ReservationController |
 |Returns active, past, or cancelled reservations for an entrant or campsite|ReservationDB |
 |Exports a reservation list as CSV| ReservationController|
@@ -162,14 +162,14 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Stores reservations in Firestore| FirebaseConnector |
-|Creates a reservation record| ReservationList|
+|Creates a reservation record| ReservationController|
 |Updates a reservation's status| ReservationController |
 |Reads reservations by account ID or campsite ID| |
 
 ### ReservationController
 |Responsibilities|Collaborators|
 |---|---|
-|Confirms a won spots after checking availability| DatesController, ReservationDB, LotteryController |
+|Confirms a won spot after checking availability| DatesController, ReservationDB, LotteryController |
 |Cancels a reservation| ReservationDB, DatesController|
 |Rejects a reservation and records the refund|ReservationDB, DatesController, AccountsController |
 |Gets active, past and cancelled reservations| ReservationDB, CampsiteController|
@@ -214,7 +214,7 @@
 |Gets a list of all bookings for a campsite and the user who booked|CampsiteController|
 |Gets a list of all canceled bookings for a campsite and its user|AccountsController|
 |Updates registration period of a campsite||
-|Updates lottery period of a campsite|LotteryController(?)|
+|Updates lottery period of a campsite|LotteryController|
 
 ### DatesView
 |Responsibilities|Collaborators|
