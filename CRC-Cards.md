@@ -86,7 +86,7 @@
 |Creates a lottery for a campsite| Lottery|
 |Updates lottery settings| LotteryController |
 |Reads a lottery by ID| |
-|Deletes a lottery| CampsiteController|
+|Deletes a lottery||
 
 ### LotteryController
 |Responsibilities|Collaborators|
@@ -133,7 +133,7 @@
 |Adds an entrant to a lottery's waiting list| WaitingListDB, AccountsController, LotteryController |
 |Removes an entrant from a waiting list| WaitingListDB |
 |Checks whether an entrant is already on a waiting list| WaitingListDB |
-|Returns the full entrant pool for the random draw| Lottery |
+|Returns the full entrant pool for the random draw| WaitingList |
 |Returns the entrant list for the campsite owner| WaitingListView, CampsiteController|
 
 
@@ -152,8 +152,8 @@
 |---|---|
 |Holds the reservation records(campsiteID, account ID, booked dates, status)| Campsite, Lottery, Account |
 |Holds a reference to the booking record in Dates| Dates |
-|Adds a reservation when an entrant confirms a won spot| Dates, DatesController|
-|Changes status to cancelled or rejected| Dates |
+|Is created by ReservationController when an entrant confirms a won spot|ReservationController|
+|Changes status to cancelled or rejected| ReservationController |
 |Returns active, past, or cancelled reservations for an entrant or campsite|ReservationDB |
 |Exports a reservation list as CSV| ReservationController|
 
