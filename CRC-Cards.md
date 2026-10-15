@@ -150,7 +150,43 @@
 
 
 ## ReservationList
-Placeholder 
+### ReservationList
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the reservation records| Campsite |
+|Adds a reservation when an entrant confirms a won spot| Account|
+|Changes status to cancelled or rejected| Lottery |
+|Returns active, past, or cancelled reservations for an entrant or campsite|ReservationDB |
+|Exports a reservation list as CSV| |
+
+
+### ReservationDB
+|Responsibilities|Collaborators|
+|---|---|
+|Stores reservations in Firestore| FirebaseConnector |
+|Creates a reservation record| ReservationList|
+|Updates a reservation's status| ReservationController |
+|Reads reservations by account ID or campsite ID| |
+
+### ReservationController
+|Responsibilities|Collaborators|
+|---|---|
+|Confirms a won reservation and checks it against DatesController availability| DatesController |
+|Cancels a reservation| ReservationDB|
+|Rejects a reservation and triggers a refund|ReservationView |
+|Gets active, past and cancelled reservations| |
+|Generates the CSV export for a reservation list| |
+
+
+### ReservationView
+|Responsibilities|Collaborators|
+|---|---|
+|Shows an entrant's active and past reservations| ReservationController |
+|Shows a "Confirm" and "Decline" button after a win||
+|Shows a "Cancel Reservation" button to entrants| |
+|Shows the owner's active, past, and cancelled reservation list| |
+|Shows a "Download CSV" button| |
+
 
 ## Calendar
 ### Dates
