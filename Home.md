@@ -19,7 +19,7 @@ Welcome to the zephyr_project wiki!
 
 UI Mockup
 
-User Stories
+[User Stories](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/issues)
 ### Part 3
 Placeholder Text
 ### Part 4
