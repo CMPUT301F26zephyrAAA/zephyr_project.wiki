@@ -68,14 +68,24 @@
 |Redirect to campsite details page||
 
 ## Lottery
+### LotteryDB
 |Responsibilities|Collaborators|
 |---|---|
-|Holds the number of lottery winners| |
-|Holds the optional waitlist capacity||
-|Holds campsites listed in this lottery|Campsite|
-|Updates lottery settings||
-|Draws winners when registration closes and stores them|WaitingList|
+|Stores a list of all lotteries in Firestore| FirebaseConnector |
+|Creates a lottery with campsites, registration period, booking period, winner count and optional capacity| Lottery|
+|Updates lottery settings| LotteryController |
+|Reads a lottery by ID| |
+|Deletes a lottery| |
 
+### LotteryController
+|Responsibilities|Collaborators|
+|---|---|
+|Gets all lotteries for a campsite| LotteryDB |
+|Gets the active lottery for a campsite| Lottery|
+|Creates a lottery for one or more campsites| WaitingListController |
+|Updates registration period, booking period, winner count and capacity| LotteryView |
+|Checks whether registration is open| |
+|Triggers the draw when registration closes| |
 ## WaitingList
 Placeholder
 
