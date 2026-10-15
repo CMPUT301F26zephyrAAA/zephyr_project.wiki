@@ -9,6 +9,8 @@ Welcome to the zephyr_project wiki!
 |oalamu|technelle|
 |psumesh|prernasumesh|
 
+## Meetings
+
 ## Project Milestones
 ### Part 1
 [Created main repo](https://github.com/CMPUT301F26zephyrAAA/zephyr_project) and added [team.txt](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/blob/main/doc/team.txt)
