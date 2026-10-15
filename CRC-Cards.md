@@ -86,6 +86,16 @@
 |Updates registration period, booking period, winner count and capacity| LotteryView |
 |Checks whether registration is open| |
 |Triggers the draw when registration closes| |
+
+### LotteryView
+|Responsibilities|Collaborators|
+|---|---|
+|Shows active lottery on the campsite details screen| LotteryController |
+|Shows a "Join Lottery" button to entrants when registration is open||
+|Shows the registration and booking periods on a calendar| |
+|Shows owner controls to create or edit a lottery listing| |
+|Shows the lottery's winners to the owner after the draw| |
+
 ## WaitingList
 Placeholder
 
