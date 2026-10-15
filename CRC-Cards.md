@@ -104,7 +104,7 @@
 |Get lottery registration period||
 |Get bookings of the corresponding campsite|ReservationDB|
 |Checks whether registration is open|  |
-|Verify if user is already in waiting list|WaitingListDB|
+|Verify if user is already in waiting list||
 |Enters user in lottery||
 |Removes user from lottery||
 |Retrieves all users in specific lottery||
@@ -252,7 +252,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all notifications in Firebase| FirebaseConnector|
-|Add a new notification to the list||
+|Add a new notification to the list| Notification |
 
 ### NotificationsController
 |Responsibilities|Collaborators|
