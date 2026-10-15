@@ -18,7 +18,7 @@
 |Holds the owner of the campsite| |
 |Holds the booking period of the campsite| |
 |Holds the allowed winner amount of the campsite| |
-|Holds the rating of the campsite| |
+|Holds the rating values of the campsite| |
 |Holds the rules & policies of the campsite| |
 |Holds the optional promo image(s) path(s)| |
 
@@ -35,33 +35,38 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Get list of all Campsites| CampsiteDB|
-|Get campsite by ID|CampsiteView|
+|Get campsite detail by ID||
 |Filters campsites by search query string|  |
 |Filters campsites by location| |
 |Filters campsites by date| |
 |Filters campsites by number of guests| | 
 |Filters campsites by owner| |
 |Get campsite lottery details|LotteryDB|
-|Adds user to lottery| |
-|Adds a campsite to the database|  |
 |Modify the detail field(s) of a given campsite|| 
 |Add a campsite||
 |Delete a campsite||
 |Get campsite's reservated dates|ReservationDB|
+|Adds rating to a campsite||
+|Gets average of all rating values of a campsite||
 
 ### CampsiteView
 |Responsibilities|Collaborators|
 |---|---|
 |Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
-|Displays all details of a specific campsite| |
-|Displays lottery details of a campsite| |
-|Show button to owner to update details on campsite||
-|Show button to owner to register campsite| |
 |Display a filtered list of campsites| |
+|Displays all details of a specific campsite| |
+|Displays map of geolocation of campsite||
+|Displays lottery details of a campsite| |
+|Show button to owner to register campsite| |
+|Show button to owner to update details on campsite||
+|Show search bar for campsites to entrants/admin| |
 |Show button to owner to generate QR code to campsite details|CampsiteQRCode|
 |Show button to owner to add optional promo image(s) to campsite||
+|Show button to owner/admin to remove campsite||
 |Show button to admin to remove optional promo image(s)||
 |Display campsite reservations in calendar||
+|Display average rating of campsite||
+|Shows scoring dropdown to entrants/admin to rate campsite||
 
 ### CampsiteQRCode
 |Responsibilities|Collaborators|
@@ -75,7 +80,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Holds a lottery ID| |
-|Holds the campsites listed in this lottery| CampsiteDB|
+|Holds the campsite IDs listed in this lottery| |
 |Holds the registration period of the campsite| |
 |Holds the allowed winner quantity of the campsite||
 |Holds the optional waitlist capacity| |
@@ -94,8 +99,8 @@
 |---|---|
 |Gets all lotteries for a campsite| LotteryDB|
 |Gets the active lottery for a campsite| |
-|Creates a lottery for one or more campsites| |
-|Updates registration period, winner count and capacity| WaitingListDB |
+|Creates lottery(s) for one or more campsites| |
+|Updates registration period, winner count or capacity| WaitingListDB |
 |Get lottery registration period||
 |Get bookings of the corresponding campsite|ReservationDB|
 |Checks whether registration is open|  |
@@ -107,18 +112,27 @@
 |Triggers the draw when registration closes| |
 |Get lottery winners||
 |Confirm winning and add reservation| |
+|Get campsite rules and policies| CampsiteDB|
+|Records notification sent| NotificationsDB|
 
 ### LotteryView
 |Responsibilities|Collaborators|
 |---|---|
-|Show button to entrant/admin to join lottery|  |
+|Show button to entrant/admin to join lottery| LotteryController |
 |Show button to entrant/admin to leave lottery| |
-|Sends notification of winning to users|LotteryController|
-|Shows confirmation screen from notification including calendar view of booked dates for campsite|ReservationDB|
-|Shows owner controls to create or edit a lottery listing|  |
+|Shows owner controls to create lottery|  |
+|Allows owner to modify lottery details||
+|Allow owner to send notification(/message?) to entrants in their lottery||
+|Sends notification of winning to users||
+|Sends notification of losing to users||
+|Shows confirmation screen from notification including calendar view of booked dates for campsite||
+|Displays rules and policies before allowing final confirmation||
+|Allows winner to book campsite for chosen date||
+|Send confirmation notification (and email?) of reservation (CSV?) | |
+|Shows lottery winner button to decline| |
 |Shows list of lottery's winners to the owner after the draw| |
-|Shows the number of entrants on the list||
-|Shows the full entrant list to the campsite owner| |
+|Shows the number of entrants on the waiting list||
+|Shows the full waiting list to the campsite owner| |
 
 ## WaitingList
 ### WaitingUser
@@ -142,9 +156,9 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Holds the account ID who reserved|  |
-|Holds campsite reserved||
+|Holds campsite ID reserved||
 |Holds booked dates| |
-|Holds refund state (default false)||
+|Holds cancelled state (default false)||
 
 ### ReservationDB
 |Responsibilities|Collaborators|
@@ -157,20 +171,27 @@
 ### ReservationController
 |Responsibilities|Collaborators|
 |---|---|
-|Cancels a reservation and refunds user| ReservationDB |
-|Rejects a reservation and records the refund|  |
+|Cancels a reservation and refunds entrant| ReservationDB |
+|Rejects a reservation and refunds entrant|  |
 |Filters for a certain user's active/past/cancelled reservations|AccountsDB|
 |Filters for a certain campsite's active/past/cancelled reservations|CampsiteDB|
 |Generates the CSV export for a reservation list| |
-
+|Records notification sent| NotificationsDB|
 
 ### ReservationView
 |Responsibilities|Collaborators|
 |---|---|
-|Shows an entrant's active and past reservations| ReservationController |
+|Shows an entrant's active reservations| ReservationController |
+|Shows an entrant's past reservations| |
+|Shows an entrant's cancelled reservations||
 |Shows a "Cancel Reservation" button to entrants| |
-|Shows the owner's active, past, and cancelled reservation list| |
-|Shows a "Download CSV" button| ReservationController|
+|Send cancellation notification (and email?) of reservation (CSV?) | |
+|Shows the owner a campsite's active reservations| |
+|Shows the owner a campsite's past reservations| |
+|Shows the owner a campsite's cancelled reservations| |
+|Shows the owner a button to reject a reservation||
+|Shows a "Download CSV" button| |
+|Allow campsite owner to send messages (notifications?) to user reserving their campsite| |
 
 ## Accounts
 ### Account
@@ -197,7 +218,8 @@
 |---|---|
 |Get a list of all accounts|AccountsDB|
 |Filter list of accounts by user type||
-|Gets user profile by device ID||
+|Filter accounts for profile image only||
+|Gets user by device ID||
 |Delete a certain profile||
 |Adds a profile image||
 |Delete a certain image on profile||
@@ -208,9 +230,39 @@
 |---|---|
 |Display a list of profiles|AccountsController|
 |Display a list of filtered profiles||
+|Display all uploaded profile images to admin||
 |Display self profile details||
 |Displays detail of a profile||
 |Show button to update profile||
 |Show button to toggle notification preferences||
-|Show button to admin to delete profile||
+|Show button to self or admin to delete profile||
 |Show button to admin to delete image on profile||
+
+
+## Notifications
+### Notification
+|Responsibilities|Collaborators|
+|---|---|
+|Stores timestamp of notification||
+|Stores user ID of sender of notification||
+|Stores content of notification||
+|Stores type of delivered (notifications/message)||
+
+### NotificationsDB
+|Responsibilities|Collaborators|
+|---|---|
+|Stores a list of all notifications in Firebase| FirebaseConnector|
+|Add a new notification to the list||
+
+### NotificationsController
+|Responsibilities|Collaborators|
+|---|---|
+|Get full list of notifications|NotificationsDB|
+|Filter notifications list by sender||
+|Filter notifications list by time range||
+
+### NotificationsView
+|Responsibilities|Collaborators|
+|---|---|
+|Displays all notifications ever sent|NotificationsController|
+|Displays filtered notifications||
