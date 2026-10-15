@@ -52,7 +52,7 @@
 |---|---|
 |Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
 |Displays all details of a specific campsite| |
-|Show button to entrant/admin to join lottery| LotteryList(?) |
+|Show button to entrant/admin to join lottery| LotteryView |
 |Show button to owner to update details on campsite||
 |Show button to owner to register campsite| |
 |Display a filtered list of campsites| |
