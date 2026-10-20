@@ -17,7 +17,7 @@ Welcome to the zephyr_project wiki!
 ### Part 2
 [CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
 
-UI Mockup
+[UI Mockups and Storyboard Sequences](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UI-Mockups-and-Storyboard-Sequences)
 
 [User Stories](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/issues)
 ### Part 3
