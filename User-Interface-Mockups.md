@@ -1,6 +1,8 @@
 ## Story Board Screen Descriptions
 
-
+![Entrant Story Board Screen Descriptions](images/screen-descriptions-entrant.png)
+![Campsite owner Story Board Screen Descriptions](images/screen-descriptions-owner.png)
+![Admin Story Board Screen Descriptions](images/screen-descriptions-admin.png)
 
 ## Story Board Use Case Flows:
 
