@@ -1,3 +1,3 @@
-Please zoom into the image once you are redirected to the image.
+Please zoom into the image.
 
-[UI Mockups and Storyboard Sequences](https://drive.google.com/file/d/1vbC2Zmq_Nn7Jh1SRXtR6eSnKIlF_wW-a/view?usp=sharing)
+<img width="20812" height="3660" alt="UI Mockups and Storyboard Sequences" src="https://github.com/user-attachments/assets/e1360abe-d351-4b88-8c4d-7ddd3fe69d84" />
