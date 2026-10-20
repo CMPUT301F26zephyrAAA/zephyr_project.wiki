@@ -1,1 +1,1 @@
-<img width="20812" height="3660" alt="UI Mockups and Storyboard Sequences" src="https://github.com/user-attachments/assets/f3058c25-d234-462f-936f-c278791e30da" />
+[UI Mockups and Storyboard Sequences](https://drive.google.com/file/d/1xi-OdmL5fY9wey7QGCMWlHcAK42uY3Ip/view?usp=sharing)
