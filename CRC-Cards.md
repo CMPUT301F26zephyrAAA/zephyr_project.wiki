@@ -22,7 +22,7 @@
 |Holds the rules & policies of the campsite| |
 |Holds the optional promo image(s) path(s)| |
 
-### CampsiteDB
+### CampsiteModel
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all Campsites in Firestore| FirebaseConnector |
@@ -85,7 +85,7 @@
 |Holds the allowed winner quantity of the campsite||
 |Holds the optional waitlist capacity| |
 
-### LotteryDB
+### LotteryModel
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all lotteries in Firestore| FirebaseConnector |
@@ -142,7 +142,7 @@
 |Holds the account ID of entrant who joined| |
 |Holds the join timestamp of entrant||
 
-### WaitingListDB
+### WaitingListModel
 |Responsibilities|Collaborators|
 |---|---|
 |Stores waiting list entries in Firestore| FirebaseConnector |
@@ -160,7 +160,7 @@
 |Holds booked dates| |
 |Holds cancelled state (default false)||
 
-### ReservationDB
+### ReservationModel
 |Responsibilities|Collaborators|
 |---|---|
 |Stores reservations in Firestore| FirebaseConnector |
@@ -205,7 +205,7 @@
 |Holds user type (entrant/owner/admin) ||
 |Holds user optional profile image||
 
-### AccountsDB
+### AccountsModel
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all accounts in Firebase|FirebaseConnector|
@@ -248,7 +248,7 @@
 |Stores content of notification||
 |Stores type of delivered (notifications/message)||
 
-### NotificationsDB
+### NotificationsModel
 |Responsibilities|Collaborators|
 |---|---|
 |Stores a list of all notifications in Firebase| FirebaseConnector|
