@@ -34,18 +34,18 @@
 ### CampsiteController
 |Responsibilities|Collaborators|
 |---|---|
-|Get list of all Campsites| CampsiteDB|
+|Get list of all Campsites| CampsiteModel|
 |Get campsite detail by ID||
 |Filters campsites by search query string|  |
 |Filters campsites by location| |
 |Filters campsites by date| |
 |Filters campsites by number of guests| | 
 |Filters campsites by owner| |
-|Get campsite lottery details|LotteryDB|
+|Get campsite lottery details|LotteryModel|
 |Modify the detail field(s) of a given campsite|| 
 |Add a campsite||
 |Delete a campsite||
-|Get campsite's reservated dates|ReservationDB|
+|Get campsite's reservated dates|ReservationModel|
 |Adds rating to a campsite||
 |Gets average of all rating values of a campsite||
 
@@ -97,12 +97,12 @@
 ### LotteryController
 |Responsibilities|Collaborators|
 |---|---|
-|Gets all lotteries for a campsite| LotteryDB|
+|Gets all lotteries for a campsite| LotteryModel|
 |Gets the active lottery for a campsite| |
 |Creates lottery(s) for one or more campsites| |
-|Updates registration period, winner count or capacity| WaitingListDB |
+|Updates registration period, winner count or capacity| WaitingListModel |
 |Get lottery registration period||
-|Get bookings of the corresponding campsite|ReservationDB|
+|Get bookings of the corresponding campsite|ReservationModel|
 |Checks whether registration is open|  |
 |Verify if user is already in waiting list||
 |Enters user in lottery||
@@ -112,8 +112,8 @@
 |Triggers the draw when registration closes| |
 |Get lottery winners||
 |Confirm winning and add reservation| |
-|Get campsite rules and policies| CampsiteDB|
-|Records notification sent| NotificationsDB|
+|Get campsite rules and policies| CampsiteModel|
+|Records notification sent| NotificationsModel|
 
 ### LotteryView
 |Responsibilities|Collaborators|
@@ -171,12 +171,12 @@
 ### ReservationController
 |Responsibilities|Collaborators|
 |---|---|
-|Cancels a reservation and refunds entrant| ReservationDB |
+|Cancels a reservation and refunds entrant| ReservationModel |
 |Rejects a reservation and refunds entrant|  |
-|Filters for a certain user's active/past/cancelled reservations|AccountsDB|
-|Filters for a certain campsite's active/past/cancelled reservations|CampsiteDB|
+|Filters for a certain user's active/past/cancelled reservations|AccountsModel|
+|Filters for a certain campsite's active/past/cancelled reservations|CampsiteModel|
 |Generates the CSV export for a reservation list| |
-|Records notification sent| NotificationsDB|
+|Records notification sent| NotificationsModel|
 
 ### ReservationView
 |Responsibilities|Collaborators|
@@ -216,7 +216,7 @@
 ### AccountsController
 |Responsibilities|Collaborators|
 |---|---|
-|Get a list of all accounts|AccountsDB|
+|Get a list of all accounts|AccountsModel|
 |Filter list of accounts by user type||
 |Filter accounts for profile image only||
 |Gets user by device ID||
@@ -257,7 +257,7 @@
 ### NotificationsController
 |Responsibilities|Collaborators|
 |---|---|
-|Get full list of notifications|NotificationsDB|
+|Get full list of notifications|NotificationsModel|
 |Filter notifications list by sender||
 |Filter notifications list by time range||
 
