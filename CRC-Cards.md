@@ -139,6 +139,7 @@
 |Displays the campsite location on a map|CampsiteMapView|
 |Displays a rating entry when an entrant has a completed stay|RatingView, RatingController|
 |Requests Back navigation to the previous screen|MainActivity|
+|Provides navigation to edit campsite details|CampsiteFormView|
 
 ### CampsiteFormView
 |Responsibilities|Collaborators|
