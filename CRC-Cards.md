@@ -609,3 +609,121 @@
 |---|---|
 |Displays all notifications ever sent|NotificationsController|
 |Displays filtered notifications||
+
+### LotteryDrawJob
+
+Planned backend component.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Runs automatically after registration closes in a trusted backend environment|Backend scheduler and hosting (selection pending)|
+|Finds lotteries awaiting a draw and reads eligible waiting list entrants|Firestore, Lottery data, WaitingUser data|
+|Randomly selects distinct winners up to the configured limit and randomizes the remaining backup order|Lottery data, WaitingUser data|
+|Saves results and draw completion atomically without duplicate draws or offers|Firestore|
+|Promotes the next eligible backup after a decline without exceeding the outstanding-offer limit|Firestore, WaitingUser data|
+|Requests winner and non-winner notifications after results are saved|NotificationSender|
+|Keeps results accessible in the app independently of push delivery|Firestore|
+
+### NotificationSender
+
+Planned backend component.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Executes notification sending outside the Android application|Trusted backend hosting (selection pending)|
+|Validates requests and resolves permitted recipients|Firestore, Account data, Notification data|
+|Checks the current notification preference before sending and suppresses push when disabled|Firestore, Account data|
+|Sends to registered recipient devices using credentials retained in the trusted backend|Firebase Admin SDK or FCM HTTP v1 API, Firebase Cloud Messaging|
+|Records sending outcomes and handles retryable failures without duplicate events|Firestore, Notification data|
+|Records available device acknowledgments separately from FCM send acceptance|AppMessagingService, Firestore|
+
+### AppMessagingService
+
+Planned Android component.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Obtains and refreshes the device's FCM token and links it to the current account|Firebase Messaging SDK, AccountsModel, Account|
+|Receives push messages and displays permitted notifications|Firebase Messaging SDK, Android notification APIs|
+|Opens the associated destination when a notification is tapped|MainActivity, Notification data|
+|Reports available receipt or handling acknowledgments|NotificationsModel|
+
+## Messages
+
+### Message
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds message content, ID, and timestamp|None (stored values)|
+|Identifies sender, recipient, and associated reservation|Account, ReservedUser|
+
+### MessagesModel
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Stores messages with sender, recipient, reservation, content, and timestamp|Firestore, Message|
+|Observes a reservation conversation in chronological order|Firestore, Message|
+|Provides authorized admin message logs with combined sender, recipient, campsite, reservation, and date filters|Firestore, Message, ReservedUser|
+
+### MessagesController
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Restricts a conversation to the reservation's associated owner and entrant|Account, ReservationModel, CampsiteModel|
+|Rejects empty messages and requests valid message storage|Message, MessagesModel|
+|Provides conversation updates and sending errors|MessagesModel, MessagesView|
+|Restricts complete message logs to admins and applies combined filters with newest records first|Account, MessagesModel|
+
+### MessagesView
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays reservation messages with sender and timestamp in chronological order|Message, MessagesController|
+|Allows the associated owner and entrant to send messages|Account, MessagesController|
+|Displays authorized admin message logs and filter controls|Account, MessagesController|
+|Displays loading, empty, and error states and requests Back navigation|MessagesController, MainActivity|
+
+## Administration
+
+### AdminBrowseCampsiteView
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Restricts browsing to accounts with admin privileges|Account|
+|Displays registered campsites with name, location, owner, occupancy, and rating|CampsiteController, Campsite, AccountsController|
+|Opens campsite details and permitted removal controls|MainActivity, CampsiteDetailView|
+|Displays loading, empty, and error states|CampsiteController|
+
+### AdminBrowseProfileView
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Restricts browsing to accounts with admin privileges|Account|
+|Displays profiles with name, email, phone, and optional image|AccountsController, Account, Coil|
+|Opens selected profile details and permitted removal controls|AccountsView, MainActivity|
+|Displays loading, empty, and error states|AccountsController|
+
+### AdminBrowseImageView
+
+Planned.
+
+|Responsibilities|Collaborators|
+|---|---|
+|Restricts browsing and removal controls to accounts with admin privileges|Account|
+|Displays profile and promotional images with their associated account or campsite and upload date|AccountsModel, CampsiteModel, Coil|
+|Displays a selected image at full size and confirms removal|Coil|
+|Requests image deletion and reference cleanup without deleting the account or campsite|AccountsModel, CampsiteModel, FirebaseStorage|
+|Retains removal metadata including administrator, image identifier, time, and status|Firestore|
+|Displays loading, empty, success, and error states|AccountsModel, CampsiteModel|
