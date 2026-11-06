@@ -8,7 +8,8 @@
 |Updates a document||
 |Removes a document||
 |Initializes a listener to the target collection||
-|Gets a resource from the Firebase storage||
+|Resolves an HTTPS image URL or a Firebase Storage path|FirebaseStorage|
+|Reports image retrieval success or failure using callbacks||
 
 ### DataHolder
 |Responsibilities|Collaborators|
@@ -38,6 +39,10 @@
 |Selects a lottery for the campsite details screen|LotteryModel|
 |Passes the current account and waiting list controller to campsite details|CampsiteDetailView|
 |Handles navigation between campsite, lottery, and profile screens|CampsiteDetailView, LotteryView, AccountsView|
+|Initializes the rating controller|RatingController|
+|Handles navigation to settings and policy screens|SettingsView, PolicyView|
+|Opens the rating screen for the selected campsite|RatingView|
+|Updates the current account after a notification preference change|Account, SettingsView|
 
 ## Campsites
 ### Campsite
@@ -58,6 +63,7 @@
 |Holds the optional promo image(s) path(s)| |
 |Holds the price per night of the campsite| |
 |Holds whether or not rules agreement is required for this campsite| |
+|Holds the stored average rating of the campsite||
 
 ### CampsiteModel
 |Responsibilities|Collaborators|
@@ -69,6 +75,8 @@
 |Deletes a campsite| |
 |Gets the main image of a campsite| |
 |Stops listening to the Firestore| |
+|Resolves a campsite image URL from a supplied path|FirebaseConnector|
+|Tracks campsite loading and database error states||
 
 ### CampsiteController
 |Responsibilities|Collaborators|
@@ -83,12 +91,13 @@
 |Checks if a campsite's booking date range is within a given one||
 |Checks if a campsite can hold a given amount of guests||
 |Gets a campsite's main image by ID||
+|Requests a campsite image URL and forwards success or failure|CampsiteModel|
 
 ### CampsiteDetailView
 |Responsibilities|Collaborators|
 |---|---|
 |Displays details on a given campsite|Campsite|
-|Displays promotional images for the campsite|CampsiteController|
+|Displays a promotional image or a placeholder|CampsiteController|
 |Displays campsite owner information|AccountsController|
 |Displays a QR code for the campsite|QRCodeHandler|
 |Saves the QR code to user device|PermissionHandler|
@@ -104,15 +113,105 @@
 |Updates the UI after joining or leaving|WaitingListController|
 |Displays an error message if joining or leaving fails|WaitingListController|
 |Allows campsite owners to navigate to lottery management|LotteryView|
+|Displays loading, error, and campsite-not-found messages|CampsiteModel|
+|Displays the campsite location on a map|CampsiteMapView|
+|Displays a rating entry when an entrant has a completed stay|RatingView, RatingController|
+|Requests Back navigation to the previous screen|MainActivity|
+
 
 ### CampsiteSummaryView
 |Responsibilities|Collaborators|
 |---|---|
 |Shows a summary list view of all campsites||
-|Keeps the user's current filters|UserFilter|
+|Keeps the user's filters and search text when returning from campsite details|UserFilter|
 |Allows user to filter for campsites|UserFilterManager|
 |Allows user to search for campsites within a radius|FusedLocationProviderClient|
 |Displays an error if filters are unacceptable||
+|Requests navigation to campsite details when a campsite row is tapped|MainActivity|
+
+### CampsiteMapView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Requests a map URL using the saved campsite coordinates|CampsiteMapLocation|
+|Displays an interactive map with a campsite marker|WebView|
+|Allows the user to zoom and pan the map|WebView|
+|Displays a message when campsite coordinates are missing||
+|Displays a connection message when the map cannot load|WebView|
+|Releases the WebView when the map leaves the screen|WebView|
+
+### CampsiteMapLocation
+
+|Responsibilities|Collaborators|
+|---|---|
+|Validates the supplied coordinates and rejects the legacy zero-coordinate placeholder|CampsiteMapView|
+|Builds an OpenStreetMap URL containing the campsite marker and surrounding map bounds||
+|Formats coordinates consistently regardless of device language||
+
+### CampsiteRating
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the reservation ID used to verify the completed stay|ReservedUser|
+|Holds the selected or saved rating score|RatingView, RatingController, RatingModel|
+|Holds the optional written review|RatingView, RatingController, RatingModel|
+
+### RatingGateway
+
+|Responsibilities|Collaborators|
+|---|---|
+|Defines the operation for loading rating eligibility and an existing rating|RatingController, RatingModel|
+|Defines the operation for submitting or replacing a rating|CampsiteRating|
+|Allows the controller to use different rating storage implementations|RatingController, RatingModel|
+
+### RatingValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks that a reservation belongs to the requested account and campsite|ReservedUser|
+|Checks that a non-cancelled stay has valid dates and has ended|ReservedUser|
+|Validates that rating values are between 1 and 5|RatingModel|
+|Calculates updated rating values by adding a first rating or replacing the previous contribution|RatingModel|
+
+### RatingModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Implements the rating storage operations|RatingGateway|
+|Reads reservations and finds a qualifying completed stay|Firestore, ReservedUser, RatingValidator|
+|Loads the entrant's existing score and review|Firestore, CampsiteRating|
+|Rechecks account type and completed-stay eligibility before saving|Firestore, RatingValidator|
+|Stores one rating per entrant for each campsite|Firestore, CampsiteRating|
+|Replaces the entrant's previous rating contribution|RatingValidator|
+|Updates campsite rating values and the average in the same transaction|Firestore|
+|Reports load and save results using callbacks|RatingController|
+
+### RatingController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks that the current account is an identified entrant|Account|
+|Validates campsite, account, and reservation IDs||
+|Validates that the submitted score is between 1 and 5|CampsiteRating|
+|Trims the optional written review|CampsiteRating|
+|Requests rating eligibility and existing rating information|RatingGateway|
+|Submits the entrant's rating|RatingGateway|
+|Reports results and validation errors to the view|RatingView|
+
+### RatingView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays the rating entry only when a qualifying completed stay exists|RatingController|
+|Loads and displays the entrant's existing score and review|RatingController, CampsiteRating|
+|Displays the campsite name|Campsite|
+|Allows the entrant to select a rating from 1 to 5||
+|Allows the entrant to enter an optional written review||
+|Submits the selected score and review|RatingController|
+|Displays loading, saving, eligibility, and error feedback||
+|Allows failed eligibility checks to be retried|RatingController|
+|Preserves the entered score and review during screen recreation||
+|Requests Back navigation after a successful save or when Back is pressed|MainActivity|
 
 ### UserFilter
 |Responsibilities|Collaborators|
@@ -315,6 +414,8 @@
 |Updates account details such as name, email, and phone number|Account, Firestore|
 |Deletes an account|Firestore|
 |Reports results of account reads and updates|AccountsController|
+|Reads the saved notification preference and defaults it to enabled when missing|Account, Firestore|
+|Saves a notification preference without changing other account fields|Firestore|
 
 ### AccountsController
 |Responsibilities|Collaborators|
@@ -334,6 +435,9 @@
 |Prevents invalid personal information from being saved|ProfileValidator|
 |Update details of a profile|AccountsModel|
 |Reports updated account information or errors|AccountsModel|
+|Validates the account ID before changing notification preferences|Account|
+|Requests that the notification preference be saved|AccountsModel|
+|Returns the updated account or a save error to the settings screen|Account, SettingsView|
 
 ### AccountsView
 |Responsibilities|Collaborators|
@@ -348,9 +452,29 @@
 |Sends updated personal information to the controller|AccountsController|
 |Displays validation errors for invalid information|AccountsController|
 |Displays saved profile information|Account|
-|Show button to toggle notification preferences||
+|Displays an entry for account settings|MainActivity|
+|Displays an entry for app policy and guidelines|MainActivity|
 |Show button to self or admin to delete profile||
 |Show button to admin to delete image on profile||
+
+### SettingsView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays the saved notification preference as a toggle|Account|
+|Requests notification preference changes|AccountsController|
+|Disables the toggle while a save is pending||
+|Displays saving feedback and save errors||
+|Reports the updated account after a successful save|MainActivity|
+|Requests Back navigation to the previous screen|MainActivity|
+
+### PolicyView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays the app policy and guidelines from local string resources||
+|Allows the policy and guidelines to be scrolled||
+|Requests Back navigation to the previous screen|MainActivity|
 
 ### ProfileValidator
 |Responsibilities|Collaborators|
