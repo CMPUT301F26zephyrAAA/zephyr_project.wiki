@@ -9,7 +9,7 @@ Welcome to the zephyr_project wiki!
 |oalamu|technelle|
 |psumesh|prernasumesh|
 
-## Meetings
+## Meeting Minutes (https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/Meeting-Minutes)
 
 ## Project Milestones
 ### Part 1
