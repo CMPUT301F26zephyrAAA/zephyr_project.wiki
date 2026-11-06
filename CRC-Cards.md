@@ -118,6 +118,67 @@
 |Displays a rating entry when an entrant has a completed stay|RatingView, RatingController|
 |Requests Back navigation to the previous screen|MainActivity|
 
+### CampsiteFormView
+|Responsibilities|Collaborators|
+|---|---|
+|Displays the campsite registration and editing form|Campsite|
+|Collects Campsite name, location, description, occupancy, price, tags|CampsiteFormInput|
+|Displays the option to require entrants to accept the rules||
+|Pre-fills existing campsite information when editing|Campsite|
+|Validates form inputs before proceeding to the next step|CampsiteController|
+|Displays validation errors for invalid fields|CampsiteFormErrors|
+|Navigates to the location and availability step|CampsiteLocationView|
+|Submits new campsite registration requests|CampsiteController|
+|Displays registration and update errors|CampsiteController|
+|Handles back navigation and successful submission|MainActivity|
+
+### CampsiteLocationView
+|Responsibilities|Collaborators|
+|---|---|
+|Displays location and availability form|CampsiteFormView|
+|Allows camp owners to enter latitude and longitude||
+|Pre-fills existing coordinates and booking dates when editing|Campsite|
+|Allows owners to select up to 5 campsite photos|Android Photo Picker|
+|Open availability calendar to select booking dates|CampsiteAvailabilityView|
+|Displays the selected booking period|CampsiteAvailabilityView|
+|Checks that coordinates and booking dates are valid before publishing||
+|Passes campsite coordinates and booking dates for registration and updating|CampsiteFormView|
+|Provides publish, save changes, and back options|CampsiteFormView|
+
+### CampsiteAvailabilityView
+|Responsibilities|Collaborators|
+|---|---|
+|Displays a calendar for selecting campsite availability dates|Material 3 DatePicker
+|Allows owners to select start and end dates of the booking period||
+|Pre-selects existing booking dates when provided|CampsiteLocationView|
+|Ensures the end date is later than the start date||
+|Returns the selected Booking period when saved|CampsiteLocationView|
+|Allows owners to go back or dismiss the calendar| CampsiteLocationView|
+
+### CampsiteValidator
+|Responsibilities|Collaborators|
+|---|---|
+|Validates campsite registration and editing form inputs|CampsiteFormInput|
+|Checks that campsite name and location are not blank||
+|Validates that maximum occupancy is a positive integer||
+|Validates that price per night is a non-negative number||
+|Return field-specific validation errors|CampsiteFormErrors|
+|Indicates whether the form contains validation errors|CampsiteFormErrors|
+
+### CampsiteFormInput
+|Responsibilities|Collaborators|
+|---|---|
+|Holds campsite name, location, and description inputs|CampsiteFormView|
+|Holds Maximum Occupancy and price inputs||
+|Holds campsite tag rules||
+|Provides input data for validation and submission|CampsiteValidator, CampsiteController|
+
+### CampsiteFormErrors
+|Responsibilities|Collaborators|
+|---|---|
+|Holds validation errors for campsite name and location|CampsiteValidator|
+|Holds validation errors for maximum occupancy and price||
+|Indicates if any validation error exists|CampsiteFormView|
 
 ### CampsiteSummaryView
 |Responsibilities|Collaborators|
