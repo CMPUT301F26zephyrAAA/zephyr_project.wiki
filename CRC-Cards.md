@@ -16,6 +16,11 @@
 |Generates a unique filename for each uploaded campsite image||
 |Stores uploaded images under the corresponding campsite ID|FirebaseStorage|
 |Returns the uploaded images' error using callbacks|FirebaseStorage|
+|Retrieves documents from the target collection|Firestore|
+|Removes a selected document from Firestore|Firestore|
+|Reports document removal success or failure using callbacks||
+|Retrieves images from Firebase Storage|Firebase Storage|
+|Deletes stored images from Firebase Storage if implemented|Firebase Storage|
 
 ### DataHolder
 |Responsibilities|Collaborators|
@@ -101,6 +106,13 @@
 |Updates multiple campsite fields in Firestore|FirebaseConnector|
 |Notify observers after successful campsite registration or updating||
 |Reports registration and update success or failure using callbacks|CampsiteController|
+|Retrieves registered campsites for administrator browsing|FirebaseConnector|
+|Deletes a selected campsite from Firestore|FirebaseConnector|
+|Finds lotteries associated with a campsite being deleted|FirebaseConnector|
+|Closes or removes lotteries associated with a deleted campsite|FirebaseConnector|
+|Removes waiting list entries associated with deleted lotteries|FirebaseConnector|
+|Reports campsite deletion success or failure using callbacks|CampsiteDetailView|
+|Updates the campsite list after successful deletion|FirebaseConnector|
 
 ### CampsiteController
 |Responsibilities|Collaborators|
@@ -125,6 +137,8 @@
 |Prevents changing availability dates until reservation checks are available|Campsite|
 |Sends validated campsite details for updating|CampsiteModel|
 |Reports registration and updates success or failure|CampsiteFormView|
+|Retrieves the list of all registered campsites|CampsiteModel|
+|Delegates campsite deletion requests to the model if implemented|CampsiteModel|
 
 ### CampsiteDetailView
 |Responsibilities|Collaborators|
@@ -151,6 +165,16 @@
 |Displays a rating entry when an entrant has a completed stay|RatingView, RatingController|
 |Requests Back navigation to the previous screen|MainActivity|
 |Provides navigation to edit campsite details|CampsiteFormView|
+|Supports administrator-specific campsite details using isAdmin|MainActivity|
+|Hides entrant lottery controls when browsing in admin mode||
+|Hides entrant rating controls when browsing in admin mode||
+|Hides campsite owner controls when browsing in admin mode||
+|Displays REMOVE CAMPSITE button in admin mode||
+|Displays a confirmation dialog before campsite deletion||
+|Allows administrator to cancel campsite deletion||
+|Requests campsite deletion after confirmation|CampsiteModel|
+|Displays an error message if campsite deletion fails|CampsiteModel|
+|Returns to campsite browsing after successful deletion|MainActivity|
 
 ### CampsiteFormView
 |Responsibilities|Collaborators|
@@ -250,6 +274,20 @@
 |Holds the reservation ID used to verify the completed stay|ReservedUser|
 |Holds the selected or saved rating score|RatingView, RatingController, RatingModel|
 |Holds the optional written review|RatingView, RatingController, RatingModel|
+
+### AdminCampsiteListView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays all registered campsites to the administrator|CampsiteModel|
+|Displays campsite name and location|Campsite|
+|Displays campsite owner and maximum occupancy|Campsite|
+|Displays campsite rating|Campsite|
+|Displays campsite images when available|CampsiteModel|
+|Allows administrator to select a campsite|MainActivity|
+|Displays a message when no campsites are registered|CampsiteModel|
+|Reflects real-time changes to the campsite list|CampsiteModel|
+|Allows administrator to return to the previous screen|MainActivity|
 
 ### RatingGateway
 
@@ -530,6 +568,10 @@
 |Reports results of account reads and updates|AccountsController|
 |Reads the saved notification preference and defaults it to enabled when missing|Account, Firestore|
 |Saves a notification preference without changing other account fields|Firestore|
+|Retrieves all registered profiles for administrator browsing|FirebaseConnector|
+|Updates account information after profile image removal|FirebaseConnector|
+|Reports profile deletion success or failure using callbacks|AccountsController|
+|Updates the registered profile list after deletion|FirebaseConnector|
 
 ### AccountsController
 |Responsibilities|Collaborators|
@@ -552,6 +594,10 @@
 |Validates the account ID before changing notification preferences|Account|
 |Requests that the notification preference be saved|AccountsModel|
 |Returns the updated account or a save error to the settings screen|Account, SettingsView|
+|Handles administrator requests to browse profiles|AccountsModel|
+|Handles administrator requests to delete profiles|AccountsModel|
+|Delegates profile deletion requests to the model|AccountsModel|
+|Reports profile deletion success or failure to the view|AccountsView|
 
 ### AccountsView
 |Responsibilities|Collaborators|
@@ -570,6 +616,13 @@
 |Displays an entry for app policy and guidelines|MainActivity|
 |Show button to self or admin to delete profile||
 |Show button to admin to delete image on profile||
+|Allows administrator to select a profile|AccountsController|
+|Displays DELETE PROFILE button for administrators||
+|Displays a confirmation dialog before profile deletion||
+|Allows administrator to cancel profile deletion||
+|Requests deletion of the selected profile|AccountsController|
+|Displays success or error feedback after profile deletion|AccountsController|
+|Returns to the profile list after successful deletion|MainActivity|
 
 ### SettingsView
 
