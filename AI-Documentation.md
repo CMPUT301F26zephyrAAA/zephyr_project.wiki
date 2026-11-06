@@ -4,8 +4,6 @@
 
 **Kacey** : None Used
 
-**Oluwatimileyin**
-
 **Prerna** 
 
 AI-01 : Android Device Identification
@@ -101,6 +99,36 @@ Source : Open AI, ChatGPT
 Prompt : Explain how Git commands such as git status, git add, git commit, git fetch, git pull, git rebase, git stash, and git push work. How can I use these commands to manage my feature branch, resolve conflicts with remote changes, and update an existing GitHub pull request without losing my work?
 Date : November 2026
  
+**Oluwatimileyin**
 
+AI-01: Campsite Availability Implementation
+Source: Open AI, chatGPT
+Prompt: Explain how to implement campsite availability functionality in an Android application using Kotlin and Jetpack Compose. Describe how to allow campsite owners to select and update availability dates using a calendar interface.
+Date: November 5, 2026
+
+AI-02: Campsite Location Views
+Source: OpenAI, chatGPT
+Prompt: Explain how to implement campsite location views in an Android application using Kotlin and Jetpack Compose. Describe how to display campsite location information and connect the location interface to the existing campsite data.
+Date: November 5, 2026
+
+AI-03: Campsite Details Update
+Source: OpenAI, chatGPT
+Prompt: Explain how to implement campsite editing functionality within an existing Kotlin CampsiteController class. Describe how campsite information entered by an owner can be validated, passed to the model, and updated in Firebase Firestore.
+Date: November 5, 2026
+
+AI-04: Firebase Image Storage
+Source: OpenAI, chatGPT
+Prompt: Explain how to implement Kotlin unit tests for campsite validation functionality in an Android application.
+Date: November 5, 2026
+
+AI-05:Campsite Navigation
+Source: OpenAI, chatGPT
+Prompt: Create an edit campsite navigation route with owner verification.
+Date: November 6, 2026
+
+AI-06: Campsite Validation unit testing
+Source: OpenAI, chatGPT
+Prompt: Create a CampsiteValidatorTest implementation in Kotlin to test the campsite validation functionality.
+Date: November 5, 2026
 
 
