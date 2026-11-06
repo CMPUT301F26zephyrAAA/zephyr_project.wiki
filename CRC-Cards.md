@@ -77,6 +77,13 @@
 |Stops listening to the Firestore| |
 |Resolves a campsite image URL from a supplied path|FirebaseConnector|
 |Tracks campsite loading and database error states||
+|Registers a new campsite with owner information and campsite properties|Campsite|
+|Assigns an ID to a newly registered campsite|Campsite|
+|Stores campsite coordinates and booking availability dates|Campsite|
+|Saves newly registered campsite to Firestore|FirebaseConnector|
+|Updates multiple campsite fields in Firestore|FirebaseConnector|
+|Notify observers after successful campsite registration or updating||
+|Reports registration and update success or failure using callbacks|CampsiteController|
 
 ### CampsiteController
 |Responsibilities|Collaborators|
@@ -87,11 +94,20 @@
 |Delete a campsite (unimplemented)||
 |Search for a campsite given filters using check helpers|UserFilter|
 |Checks a campsite's name against a given search string||
-|Checks if a campsite's location is with a given radius||
+|Checks if a campsite's location is within a given radius||
 |Checks if a campsite's booking date range is within a given one||
 |Checks if a campsite can hold a given amount of guests||
 |Gets a campsite's main image by ID||
 |Requests a campsite image URL and forwards success or failure|CampsiteModel|
+|Validates campsite registration and editing inputs|CampsiteValidator|
+|Handles campsite registration requests|CampsiteModel|
+|Checks database availability before campsite registration and update|CampsiteModel|
+|Retrieves a campsite by ID before editing|CampsiteModel|
+|Verifies that the current account owns the campsite before allowing for edits|Account, Campsite|
+|Prevents reducing maximum occupancy until reservation checks are avilable|Campsite|
+|Prevents changing availability dates until reservation checks are available|Campsite|
+|Sends validated campsite details for updating|CampsiteModel|
+|Reports registration and updates success or failure|CampsiteFormView|
 
 ### CampsiteDetailView
 |Responsibilities|Collaborators|
