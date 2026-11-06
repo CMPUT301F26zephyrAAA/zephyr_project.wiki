@@ -1,628 +1,649 @@
 
 ## General Helpers
 ### FirebaseConnector
+
 |Responsibilities|Collaborators|
 |---|---|
-|Connects to a given Firestore collection|Firestore|
-|Adds a document to the target collection|DataHolder|
-|Updates a document||
-|Removes a document||
-|Initializes a listener to the target collection||
-|Resolves an HTTPS image URL or a Firebase Storage path|FirebaseStorage|
-|Reports image retrieval success or failure using callbacks||
-|Updates multiple document fields in a single Firestore update request|Firestore|
-|Reports document creation and update success or failure using callbacks||
-|Uploads campsite images to Firebase storage|FirebaseStorage|
-|Generates a unique filename for each uploaded campsite image||
-|Stores uploaded images under the corresponding campsite ID|FirebaseStorage|
-|Returns the uploaded images' error using callbacks|FirebaseStorage|
-|Retrieves documents from the target collection|Firestore|
-|Removes a selected document from Firestore|Firestore|
-|Reports document removal success or failure using callbacks||
-|Retrieves images from Firebase Storage|Firebase Storage|
-|Deletes stored images from Firebase Storage if implemented|Firebase Storage|
+|Provides shared document operations for a selected collection instead of repeating them in each model|Firestore, DataHolder|
+|Adds documents and reports creation success or failure|Firestore, DataHolder|
+|Updates individual fields or multiple fields without replacing the entire document|Firestore, DataHolder|
+|Removes a document from the selected collection|Firestore, DataHolder|
+|Initializes a snapshot listener and converts documents into model objects|Firestore, ListenerRegistration|
+|Resolves HTTPS image URLs and Firebase Storage paths|FirebaseStorage|
+|Uploads campsite images under a campsite ID using unique filenames|FirebaseStorage, Android Uri|
+|Deletes a selected stored image and treats an already-missing image as a successful retry|FirebaseStorage|
+|Reports image retrieval, upload, and removal results through callbacks|FirebaseStorage|
 
 ### DataHolder
+
 |Responsibilities|Collaborators|
 |---|---|
-|Is the super class for data classes to inherit from||
+|Provides a common document ID and name for persisted data objects|None|
+|Allows shared document operations to accept different application data objects|FirebaseConnector|
+
+### ObservableModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Maintains the collection of registered model observers|ViewObserver|
+|Adds observers without registering duplicates|ViewObserver|
+|Removes observers when they are no longer needed|ViewObserver|
+|Notifies registered observers when model data changes|ViewObserver|
+
+### ViewObserver
+
+|Responsibilities|Collaborators|
+|---|---|
+|Defines the update operation used to receive model changes|ObservableModel|
 
 ### LocalConverter
+
 |Responsibilities|Collaborators|
 |---|---|
-|Converts a given time to a given timezone|TimeZone|
+|Converts selected timestamps using the device time zone|TimeZone|
 
 ### PermissionHandlers
+
 |Responsibilities|Collaborators|
 |---|---|
-|Gets required permissions|ManagedActivityResultLauncher|
-|Gets device location|FusedLocationProviderClient|
-|Saves a given image to device||
+|Creates a launcher for requesting location permissions|ActivityResultContracts, ManagedActivityResultLauncher|
+|Obtains the device location after permission is granted|FusedLocationProviderClient|
+|Creates a launcher for choosing where to save an image|ActivityResultContracts, ManagedActivityResultLauncher|
+|Writes a supplied image to the selected device destination|ImageBitmap, ContentResolver|
+
+### QRCodeHandler
+
+|Responsibilities|Collaborators|
+|---|---|
+|Provides QR generation and scanning rather than displaying campsite details|QRCode, ScannerWithPermissions|
+|Generates a QR image containing a resource type and ID|QRCode, ImageBitmap|
+|Displays the camera scanner with permission handling|ScannerWithPermissions|
+|Reads the scanned resource type and ID and invokes the corresponding navigation callback|MainActivity|
+|Planned: rejects malformed, unsupported, or invalid QR payloads with readable feedback|MainActivity, CampsiteController|
 
 ### MainActivity
+
 |Responsibilities|Collaborators|
 |---|---|
-|Initializes the user automatically when the app starts|AccountsController|
-|Stores the current device-identified account|Account|
-|Displays account loading and error screens|AccountsController|
-|Navigates to the campsite summary after account initialization|AccountsController|
-|Initializes campsite, lottery, and waiting list controllers|CampsiteController, LotteryController, WaitingListController|
-|Selects a lottery for the campsite details screen|LotteryModel|
-|Passes the current account and waiting list controller to campsite details|CampsiteDetailView|
-|Handles navigation between campsite, lottery, and profile screens|CampsiteDetailView, LotteryView, AccountsView|
-|Initializes the rating controller|RatingController|
-|Handles navigation to settings and policy screens|SettingsView, PolicyView|
-|Opens the rating screen for the selected campsite|RatingView|
-|Updates the current account after a notification preference change|Account, SettingsView|
-|Handles navigation to the campsite registration form|CampsiteFormView|
-| Handles navigation to the campsite editing screen using the campsite ID|CampsiteDetailView|
-|Retrieves the selected campsite for editing|CampsiteController|
-|Verifies campsite ownership before displaying the editing form|Account, Campsite|
-|Passes existing campsite information to the editing form|CampsiteFormView|
-|Displays a success message after campsite details are updated|CampsiteFormView|
-|Returns to the previous screen after registration or editing|CampsiteFormView|
-|Navigates to the admin testing menu|AdminTestingMenu|
-|Navigates to the admin campsite browsing screen|AdminCampsiteListView|
-|Navigates to the admin profile browsing screen|AccountsView|
-|Navigates to the admin image browsing screen|AdminBrowseImageView|
+|Initializes the device-identified account when the app starts|AccountsController|
+|Stores the current account, including its ID and saved user type|Account|
+|Displays account loading, error, and retry states|AccountsController|
+|Initializes the campsite, lottery, waiting list, rating, and admin account dependencies|CampsiteModel, CampsiteController, LotteryModel, LotteryController, WaitingListModel, WaitingListController, RatingController, AccountsModel|
+|Handles navigation between application screens|NavHostController, CampsiteScreens, GeneralScreen|
+|Passes the current account to screens that display role-dependent controls|Account, CampsiteDetailView, AdminCampsiteListView, AdminBrowseProfileView, AdminBrowseImageView|
+|Displays the admin menu entry only for the saved admin user type|Account, AdminTestingMenu|
+|Connects campsite search, image loading, and selection callbacks to the summary screen|CampsiteSummaryView, CampsiteController|
+|Selects the campsite lottery and supplies waiting list actions to campsite details|LotteryController, CampsiteDetailView, WaitingListController|
+|Connects QR generation and scanning to application navigation|QRCodeHandler, CampsiteDetailView|
+|Checks campsite ownership before opening the editing form|Account, Campsite, CampsiteController|
+|Handles navigation after campsite registration, editing, or removal|CampsiteFormView, CampsiteDetailView, NavHostController|
+|Connects profile browsing and profile removal to the admin screens|AdminBrowseProfileView, AccountsModel, AccountsController|
+|Routes selected image removal to the appropriate controller|AdminImage, AccountsController, CampsiteController|
+|Handles navigation to personal information, settings, policy, and rating screens|AccountsView, SettingsView, PolicyView, RatingView|
+|Updates the current account after personal information or notification preferences are saved|Account, AccountsView, SettingsView|
+
+### DigitOnlyInputTransformation
+
+|Responsibilities|Collaborators|
+|---|---|
+|Removes non-digit characters from numeric text input|InputTransformation, TextFieldBuffer|
 
 ## Campsites
+
 ### Campsite
+
 |Responsibilities|Collaborators|
 |---|---|
-|Holds a (auto-assigned) campsite ID||
-|Holds the name of the campsite||
-|Holds the location of the campsite | |
-|Holds the description of the campsite| |
-|Holds the maximum occupancy of the campsite| |
-|Holds the geolocation of the campsite| |
-|Holds the optional image of the campsite| |
-|Holds the tags of the campsite| |
-|Holds the owner of the campsite| |
-|Holds the booking period of the campsite| |
-|Holds the rating values of the campsite| |
-|Holds the rules & policies of the campsite| |
-|Holds the optional promo image(s) path(s)| |
-|Holds the price per night of the campsite| |
-|Holds whether or not rules agreement is required for this campsite| |
-|Holds the stored average rating of the campsite||
+|Holds the campsite ID and name|DataHolder|
+|Holds the location, description, tags, and maximum occupancy|None|
+|Holds the campsite coordinates|GeoPoint|
+|Holds the owner account ID|None|
+|Holds the main image path and promotional image paths|None|
+|Holds the booking availability period|Date|
+|Holds the nightly price|None|
+|Holds rating values and the stored average rating|None|
+|Holds rules, policies, and whether rules acknowledgment is required|None|
 
 ### CampsiteModel
+
 |Responsibilities|Collaborators|
 |---|---|
-|Keeps a listener to the Firestore||
-|Stores a list of all Campsites in Firestore| FirebaseConnector |
-|Creates a new campsite with name, location, description, maximum occupancy| Campsite|
-|Updates values of a campsite| |
-|Deletes a campsite| |
-|Gets the main image of a campsite| |
-|Stops listening to the Firestore| |
-|Resolves a campsite image URL from a supplied path|FirebaseConnector|
-|Tracks campsite loading and database error states||
-|Registers a new campsite with owner information and campsite properties|Campsite|
-|Assigns an ID to a newly registered campsite|Campsite|
-|Stores campsite coordinates and booking availability dates|Campsite|
-|Saves newly registered campsite to Firestore|FirebaseConnector|
-|Updates multiple campsite fields in Firestore|FirebaseConnector|
-|Notify observers after successful campsite registration or updating||
-|Reports registration and update success or failure using callbacks|CampsiteController|
-|Retrieves registered campsites for administrator browsing|FirebaseConnector|
-|Deletes a selected campsite from Firestore|FirebaseConnector|
-|Finds lotteries associated with a campsite being deleted|FirebaseConnector|
-|Closes or removes lotteries associated with a deleted campsite|FirebaseConnector|
-|Removes waiting list entries associated with deleted lotteries|FirebaseConnector|
-|Reports campsite deletion success or failure using callbacks|CampsiteDetailView|
-|Updates the campsite list after successful deletion|FirebaseConnector|
+|Maintains the current campsite list using a Firestore snapshot listener|FirebaseConnector, Campsite, ListenerRegistration|
+|Tracks initial loading and database error states|FirebaseConnector|
+|Registers a campsite with an assigned ID, owner, coordinates, availability, and other supplied properties|Campsite, FirebaseConnector|
+|Updates campsite fields without replacing unrelated stored values|Campsite, CampsiteFormInput, FirebaseConnector|
+|Reports registration and update results through callbacks|FirebaseConnector|
+|Notifies observers after successful changes|ObservableModel|
+|Closes related lottery registration before removing a campsite|Firestore|
+|Removes related waiting list entries, lotteries, and the campsite using a batch|Firestore, Campsite|
+|Reports confirmed deletion success or failure through callbacks|Firestore|
+|Resolves campsite image URLs|FirebaseConnector|
+|Verifies that a selected image still belongs to the campsite before removal|Firestore, Campsite|
+|Deletes the stored image and clears only matching main or promotional references|FirebaseConnector, FirebaseStorage, Firestore|
+|Preserves the campsite and unrelated images during image removal|Campsite, Firestore|
+|Stops the campsite snapshot listener when requested|ListenerRegistration|
+|Planned: records removal events for notifying the owner and affected entrants|NotificationsModel|
 
 ### CampsiteController
+
 |Responsibilities|Collaborators|
 |---|---|
-|Get list of all Campsites| CampsiteModel|
-|Get campsite by ID||
-|Add a campsite||
-|Delete a campsite (unimplemented)||
-|Search for a campsite given filters using check helpers|UserFilter|
-|Checks a campsite's name against a given search string||
-|Checks if a campsite's location is within a given radius||
-|Checks if a campsite's booking date range is within a given one||
-|Checks if a campsite can hold a given amount of guests||
-|Gets a campsite's main image by ID||
-|Requests a campsite image URL and forwards success or failure|CampsiteModel|
-|Validates campsite registration and editing inputs|CampsiteValidator|
-|Handles campsite registration requests|CampsiteModel|
-|Checks database availability before campsite registration and update|CampsiteModel|
-|Retrieves a campsite by ID before editing|CampsiteModel|
-|Verifies that the current account owns the campsite before allowing for edits|Account, Campsite|
-|Prevents reducing maximum occupancy until reservation checks are avilable|Campsite|
-|Prevents changing availability dates until reservation checks are available|Campsite|
-|Sends validated campsite details for updating|CampsiteModel|
-|Reports registration and updates success or failure|CampsiteFormView|
-|Retrieves the list of all registered campsites|CampsiteModel|
-|Delegates campsite deletion requests to the model if implemented|CampsiteModel|
+|Retrieves campsites and finds a campsite by ID|CampsiteModel, Campsite|
+|Validates campsite registration and editing inputs|CampsiteValidator, CampsiteFormInput, CampsiteFormErrors|
+|Requests registration of validated campsite information|CampsiteModel, CampsiteFormInput|
+|Checks model availability before registration or editing|CampsiteModel|
+|Verifies the current account is the campsite owner before allowing edits|Account, Campsite|
+|Prevents occupancy reductions and availability changes until reservation-aware validation is available|Campsite|
+|Requests updates to validated campsite information|CampsiteModel, CampsiteFormInput|
+|Checks the supplied account is an identified administrator before campsite or image removal|Account|
+|Delegates campsite and campsite-image removal to the model|CampsiteModel, Campsite|
+|Filters campsites using search text, location, dates, and guest count|CampsiteModel, Campsite, UserFilter|
+|Matches search text against campsite names and locations|Campsite|
+|Checks campsite distance from the supplied device location|Campsite, Location, UserFilter|
+|Excludes expired campsite availability when no date range is selected|Campsite, UserFilter|
+|Checks selected dates against the campsite booking period|Campsite, UserFilter|
+|Checks requested guests against campsite maximum occupancy|Campsite, UserFilter|
+|Requests campsite image URLs and forwards results|CampsiteModel|
+|Planned: checks existing reservations before accepting capacity or availability changes|ReservationModel, Campsite|
 
 ### CampsiteDetailView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Displays details on a given campsite|Campsite|
-|Displays a promotional image or a placeholder|CampsiteController|
-|Displays campsite owner information|AccountsController|
-|Displays a QR code for the campsite|QRCodeHandler|
-|Saves the QR code to user device|PermissionHandler|
-|Displays the Join Lottery button for an available lottery|Lottery|
-|Checks whether an entrant has already joined a lottery|WaitingListController|
-|Allows an entrant to join an active lottery waiting list|WaitingListController|
-|Changes the button to Joined after successful registration|WaitingListController|
-|Prevents joining before registration starts or after it closes|Lottery|
-|Displays the Leave Waiting List option for registered entrants|WaitingListController|
-|Displays a confirmation dialog before leaving the waiting list||
-|Allows the entrant to cancel leaving the waiting list||
-|Removes an entrant from the waiting list after confirmation|WaitingListController|
-|Updates the UI after joining or leaving|WaitingListController|
-|Displays an error message if joining or leaving fails|WaitingListController|
-|Allows campsite owners to navigate to lottery management|LotteryView|
-|Displays loading, error, and campsite-not-found messages|CampsiteModel|
-|Displays the campsite location on a map|CampsiteMapView|
-|Displays a rating entry when an entrant has a completed stay|RatingView, RatingController|
+|Loads the selected campsite and displays loading, error, or not-found feedback|CampsiteController, CampsiteModel|
+|Displays campsite name, location, occupancy, price, rating, rules, policies, and availability|Campsite|
+|Loads the owner's account and displays the owner name or stored owner ID|AccountsController, Account, Campsite|
+|Resolves and displays a promotional image or the default campsite placeholder|CampsiteController, Campsite|
+|Displays the saved campsite location on an interactive map|CampsiteMapView, Campsite|
+|Uses the supplied account and campsite owner ID to decide which role controls are displayed|Account, Campsite|
+|Supports the existing owner preview used for lottery testing while excluding admins from owner controls|Account|
+|Displays owner QR generation and download controls|QRCodeHandler, PermissionHandlers|
+|Requests navigation to campsite editing and lottery management|MainActivity|
+|Checks whether the current entrant has joined the displayed lottery|WaitingListController, Account, Lottery|
+|Allows entrants to join during the lottery registration period|WaitingListController, Account, Lottery|
+|Shows joined state and prevents duplicate registration actions|WaitingListController|
+|Confirms waiting list departure and reports joining or leaving errors|WaitingListController|
+|Displays rating access only when the entrant has a qualifying completed stay|RatingView, RatingController, Account|
+|Displays campsite removal controls only for an administrator|Account|
+|Confirms campsite removal and displays pending or failure feedback|CampsiteController|
+|Returns to browsing only after confirmed removal|MainActivity|
 |Requests Back navigation to the previous screen|MainActivity|
-|Provides navigation to edit campsite details|CampsiteFormView|
-|Supports administrator-specific campsite details using isAdmin|MainActivity|
-|Hides entrant lottery controls when browsing in admin mode||
-|Hides entrant rating controls when browsing in admin mode||
-|Hides campsite owner controls when browsing in admin mode||
-|Displays REMOVE CAMPSITE button in admin mode||
-|Displays a confirmation dialog before campsite deletion||
-|Allows administrator to cancel campsite deletion||
-|Requests campsite deletion after confirmation|CampsiteModel|
-|Displays an error message if campsite deletion fails|CampsiteModel|
-|Returns to campsite browsing after successful deletion|MainActivity|
+|Planned: displays the owner's reservation summary and booked dates|ReservationController, ReservationView|
 
 ### CampsiteFormView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Displays the campsite registration and editing form|Campsite|
-|Collects Campsite name, location, description, occupancy, price, tags|CampsiteFormInput|
-|Displays the option to require entrants to accept the rules||
-|Pre-fills existing campsite information when editing|Campsite|
-|Validates form inputs before proceeding to the next step|CampsiteController|
-|Displays validation errors for invalid fields|CampsiteFormErrors|
-|Navigates to the location and availability step|CampsiteLocationView|
-|Submits new campsite registration requests|CampsiteController|
-|Displays registration and update errors|CampsiteController|
-|Handles back navigation and successful submission|MainActivity|
+|Displays the campsite registration or editing form|Campsite|
+|Collects name, location, description, occupancy, price, tags, rules, and acknowledgment preference|CampsiteFormInput|
+|Prefills existing campsite information when editing|Campsite|
+|Validates form inputs and displays field-specific errors|CampsiteController, CampsiteFormErrors|
+|Moves to the location and availability step|CampsiteLocationView|
+|Submits campsite registration or editing requests|CampsiteController, CampsiteFormInput|
+|Displays submission results and requests Back or completion navigation|CampsiteController, MainActivity|
 
 ### CampsiteLocationView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Displays location and availability form|CampsiteFormView|
-|Allows camp owners to enter latitude and longitude||
-|Pre-fills existing coordinates and booking dates when editing|Campsite|
-|Allows owners to select up to 5 campsite photos|Android Photo Picker|
-|Open availability calendar to select booking dates|CampsiteAvailabilityView|
-|Displays the selected booking period|CampsiteAvailabilityView|
-|Checks that coordinates and booking dates are valid before publishing||
-|Passes campsite coordinates and booking dates for registration and updating|CampsiteFormView|
-|Provides publish, save changes, and back options|CampsiteFormView|
+|Collects campsite latitude and longitude|GeoPoint|
+|Prefills saved coordinates and booking dates when editing|Campsite|
+|Opens the campsite availability calendar|CampsiteAvailabilityView|
+|Displays the selected booking period|Date|
+|Allows selection of up to five campsite photos and clearing of the local selection|Android Photo Picker|
+|Checks coordinates and dates before enabling publishing or saving|GeoPoint, Date|
+|Returns coordinates and booking dates to the parent form|CampsiteFormView|
+|Planned: passes selected photo URIs to the image upload operation|CampsiteFormView, FirebaseConnector|
 
 ### CampsiteAvailabilityView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Displays a calendar for selecting campsite availability dates|Material 3 DatePicker
-|Allows owners to select start and end dates of the booking period||
-|Pre-selects existing booking dates when provided|CampsiteLocationView|
-|Ensures the end date is later than the start date||
-|Returns the selected Booking period when saved|CampsiteLocationView|
-|Allows owners to go back or dismiss the calendar| CampsiteLocationView|
+|Displays a calendar for selecting campsite availability|Material 3 DatePicker|
+|Prefills existing booking dates|CampsiteLocationView|
+|Checks the selected end date follows the start date|Date|
+|Returns the selected booking period when saved|CampsiteLocationView|
+|Allows the calendar to be dismissed without saving|CampsiteLocationView|
 
 ### CampsiteValidator
+
 |Responsibilities|Collaborators|
 |---|---|
-|Validates campsite registration and editing form inputs|CampsiteFormInput|
-|Checks that campsite name and location are not blank||
-|Validates that maximum occupancy is a positive integer||
-|Validates that price per night is a non-negative number||
-|Return field-specific validation errors|CampsiteFormErrors|
-|Indicates whether the form contains validation errors|CampsiteFormErrors|
+|Validates campsite registration and editing inputs|CampsiteFormInput|
+|Checks campsite name and location are not blank|CampsiteFormInput|
+|Checks maximum occupancy is a positive whole number|CampsiteFormInput|
+|Checks nightly price is a non-negative number|CampsiteFormInput|
+|Returns field-specific validation errors|CampsiteFormErrors|
 
 ### CampsiteFormInput
+
 |Responsibilities|Collaborators|
 |---|---|
-|Holds campsite name, location, and description inputs|CampsiteFormView|
-|Holds Maximum Occupancy and price inputs||
-|Holds campsite tag rules||
-|Provides input data for validation and submission|CampsiteValidator, CampsiteController|
+|Holds the editable campsite name, location, description, occupancy, and price inputs|None|
+|Holds tags, rules, and the rules acknowledgment preference|None|
 
 ### CampsiteFormErrors
+
 |Responsibilities|Collaborators|
 |---|---|
-|Holds validation errors for campsite name and location|CampsiteValidator|
-|Holds validation errors for maximum occupancy and price||
-|Indicates if any validation error exists|CampsiteFormView|
+|Holds validation messages for campsite name, location, occupancy, and price|None|
+|Indicates whether any field contains a validation error|None|
 
 ### CampsiteSummaryView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Shows a summary list view of all campsites||
-|Keeps the user's filters and search text when returning from campsite details|UserFilter|
-|Allows user to filter for campsites|UserFilterManager|
-|Allows user to search for campsites within a radius|FusedLocationProviderClient|
-|Displays an error if filters are unacceptable||
-|Requests navigation to campsite details when a campsite row is tapped|MainActivity|
+|Displays campsite summary information and search results|Campsite|
+|Retains search text and filter values when returning from details|UserFilter|
+|Requests filtered campsite results using the supplied search callback|CampsiteController, UserFilter|
+|Opens and displays the filter controls|UserFilterManager|
+|Supplies the location provider to location filtering|FusedLocationProviderClient, UserFilterManager|
+|Displays campsite images using the supplied image callback|CampsiteController, Coil|
+|Requests campsite details when a campsite is selected|MainActivity|
+|Displays search, filter, and empty-result feedback|UserFilterManager|
+|Provides the existing owner/entrant preview toggle for testing|MainActivity|
+|Planned: restricts the owner's campsite list to listings associated with the current account|Account, CampsiteController|
 
 ### CampsiteMapView
 
 |Responsibilities|Collaborators|
 |---|---|
-|Requests a map URL using the saved campsite coordinates|CampsiteMapLocation|
-|Displays an interactive map with a campsite marker|WebView|
-|Allows the user to zoom and pan the map|WebView|
-|Displays a message when campsite coordinates are missing||
-|Displays a connection message when the map cannot load|WebView|
-|Releases the WebView when the map leaves the screen|WebView|
+|Requests a map URL from the saved campsite coordinates|CampsiteMapLocation, GeoPoint|
+|Displays an OpenStreetMap with a campsite marker|WebView, OpenStreetMap|
+|Allows map zooming and panning|WebView|
+|Displays a message when coordinates are unavailable|CampsiteMapLocation|
+|Displays connection feedback when map loading fails|WebViewClient|
+|Releases the browser when the map leaves the screen|WebView|
 
 ### CampsiteMapLocation
 
 |Responsibilities|Collaborators|
 |---|---|
-|Validates the supplied coordinates and rejects the legacy zero-coordinate placeholder|CampsiteMapView|
-|Builds an OpenStreetMap URL containing the campsite marker and surrounding map bounds||
-|Formats coordinates consistently regardless of device language||
+|Validates latitude and longitude and rejects the legacy zero-coordinate placeholder|None|
+|Builds the OpenStreetMap URL with marker coordinates and surrounding bounds|None|
+|Formats coordinates consistently across device locales|Locale|
+
+## Ratings
 
 ### CampsiteRating
 
 |Responsibilities|Collaborators|
 |---|---|
-|Holds the reservation ID used to verify the completed stay|ReservedUser|
-|Holds the selected or saved rating score|RatingView, RatingController, RatingModel|
-|Holds the optional written review|RatingView, RatingController, RatingModel|
-
-### AdminCampsiteListView
-
-|Responsibilities|Collaborators|
-|---|---|
-|Displays all registered campsites to the administrator|CampsiteModel|
-|Displays campsite name and location|Campsite|
-|Displays campsite owner and maximum occupancy|Campsite|
-|Displays campsite rating|Campsite|
-|Displays campsite images when available|CampsiteModel|
-|Allows administrator to select a campsite|MainActivity|
-|Displays a message when no campsites are registered|CampsiteModel|
-|Reflects real-time changes to the campsite list|CampsiteModel|
-|Allows administrator to return to the previous screen|MainActivity|
+|Holds the qualifying reservation ID|None|
+|Holds the selected or previously saved score|None|
+|Holds an optional written review|None|
 
 ### RatingGateway
 
 |Responsibilities|Collaborators|
 |---|---|
-|Defines the operation for loading rating eligibility and an existing rating|RatingController, RatingModel|
+|Defines the operation for loading rating eligibility and an existing rating|CampsiteRating|
 |Defines the operation for submitting or replacing a rating|CampsiteRating|
-|Allows the controller to use different rating storage implementations|RatingController, RatingModel|
+|Allows rating storage implementations to be substituted without changing the controller|RatingController, RatingModel|
 
 ### RatingValidator
 
 |Responsibilities|Collaborators|
 |---|---|
-|Checks that a reservation belongs to the requested account and campsite|ReservedUser|
-|Checks that a non-cancelled stay has valid dates and has ended|ReservedUser|
-|Validates that rating values are between 1 and 5|RatingModel|
-|Calculates updated rating values by adding a first rating or replacing the previous contribution|RatingModel|
+|Checks a reservation belongs to the requested account and campsite|ReservedUser|
+|Checks that a non-cancelled reservation has valid dates and has ended|ReservedUser|
+|Checks submitted rating values are between 1 and 5|None|
+|Calculates rating values when adding a first rating or replacing a previous contribution|None|
 
 ### RatingModel
 
 |Responsibilities|Collaborators|
 |---|---|
-|Implements the rating storage operations|RatingGateway|
+|Implements rating storage operations|RatingGateway|
 |Reads reservations and finds a qualifying completed stay|Firestore, ReservedUser, RatingValidator|
 |Loads the entrant's existing score and review|Firestore, CampsiteRating|
-|Rechecks account type and completed-stay eligibility before saving|Firestore, RatingValidator|
-|Stores one rating per entrant for each campsite|Firestore, CampsiteRating|
+|Rechecks stored account type and completed-stay eligibility before saving|Firestore, RatingValidator, ReservedUser|
+|Stores one rating per entrant per campsite|Firestore, CampsiteRating|
 |Replaces the entrant's previous rating contribution|RatingValidator|
-|Updates campsite rating values and the average in the same transaction|Firestore|
-|Reports load and save results using callbacks|RatingController|
+|Updates rating values and the campsite average in the same transaction|Firestore, RatingValidator|
+|Reports loading and saving results through callbacks|RatingGateway|
 
 ### RatingController
 
 |Responsibilities|Collaborators|
 |---|---|
-|Checks that the current account is an identified entrant|Account|
-|Validates campsite, account, and reservation IDs||
-|Validates that the submitted score is between 1 and 5|CampsiteRating|
-|Trims the optional written review|CampsiteRating|
-|Requests rating eligibility and existing rating information|RatingGateway|
-|Submits the entrant's rating|RatingGateway|
-|Reports results and validation errors to the view|RatingView|
+|Checks the current account is an identified entrant|Account|
+|Validates campsite, account, and reservation IDs|CampsiteRating|
+|Validates the score and trims the optional review|CampsiteRating|
+|Requests eligibility and existing rating information|RatingGateway|
+|Submits the entrant's rating and forwards results to the view|RatingGateway, CampsiteRating|
 
 ### RatingView
 
 |Responsibilities|Collaborators|
 |---|---|
-|Displays the rating entry only when a qualifying completed stay exists|RatingController|
-|Loads and displays the entrant's existing score and review|RatingController, CampsiteRating|
+|Offers rating access only after a qualifying completed stay|RatingController, Account|
 |Displays the campsite name|Campsite|
-|Allows the entrant to select a rating from 1 to 5||
-|Allows the entrant to enter an optional written review||
-|Submits the selected score and review|RatingController|
-|Displays loading, saving, eligibility, and error feedback||
+|Loads the entrant's existing score and review|RatingController, CampsiteRating|
+|Collects a score from 1 to 5 and an optional written review|CampsiteRating|
+|Preserves entered values during screen recreation|SavedState|
+|Displays eligibility, loading, saving, and error feedback|RatingController|
 |Allows failed eligibility checks to be retried|RatingController|
-|Preserves the entered score and review during screen recreation||
-|Requests Back navigation after a successful save or when Back is pressed|MainActivity|
+|Requests Back navigation after saving or when Back is pressed|MainActivity|
+
+## Filters
 
 ### UserFilter
+
 |Responsibilities|Collaborators|
 |---|---|
-|Holds search string||
-|Holds device location||
-|Holds a distance limit||
-|Holds a date range to search in||
-|Holds a number of guests||
-|Resets self to a default state||
+|Holds the search string|None|
+|Holds the optional device location and distance limit|Location|
+|Holds the optional selected date range|Date|
+|Holds the requested guest count|None|
+|Resets filters, including clearing selected dates|None|
 
 ### UserFilterManager
-|Responsibilities|Collaborators|
-|---|---|
-|Displays UI to change filters|UserFilter|
-|Adapts filter to user timezone|LocalConverter|
 
-### QRCodeHandler
 |Responsibilities|Collaborators|
 |---|---|
-|Generates a QR code image| |
-|Opens a camera and scans a QR code| |
+|Displays and updates location, date, and guest filters|UserFilter|
+|Requests location permission and obtains device location|PermissionHandlers, FusedLocationProviderClient|
+|Converts confirmed date selections to the device time zone|LocalConverter|
+|Leaves dates unset until the user confirms a date range|UserFilter|
+|Restricts guest input to digits|DigitOnlyInputTransformation|
+|Displays invalid guest-count feedback|UserFilter|
+|Resets filter inputs and selected dates|UserFilter|
 
 ## Lottery
+
 ### Lottery
+
 |Responsibilities|Collaborators|
 |---|---|
-|Holds a lottery ID| |
-|Holds the campsite IDs listed in this lottery| |
-|Holds the registration period of the campsite| |
-|Holds the booking period of the campsite| |
-|Holds the allowed winner quantity of the campsite||
-|Holds the optional waitlist capacity| |
-|Holds the current entrant count| |
+|Holds the lottery ID and name|DataHolder|
+|Holds the associated campsite ID|None|
+|Holds registration start and end timestamps|None|
+|Holds booking start and end timestamps|None|
+|Holds the configured number of winners|None|
+|Holds the optional waiting list capacity and current entrant count|None|
+|Planned: holds participating campsite IDs for a multiple-campsite lottery|None|
+|Planned: holds draw completion and result information|None|
 
 ### LotteryModel
+
 |Responsibilities|Collaborators|
 |---|---|
-|Stores a list of all lotteries in Firestore| FirebaseConnector |
-|Creates a lottery for a campsite| Lottery|
-|Updates lottery settings| |
-|Reads a lottery by ID| |
-|Deletes a lottery||
-|Updates registration and booking periods|Lottery|
-|Updates the number of winners|Lottery|
-|Updates the waitlist capacity|Lottery|
-|Updates specific Firestore fields without overwriting entrant count|FirebaseFirestore|
-|Initializes entrant count when creating a lottery|Lottery|
+|Maintains the lottery list using a Firestore snapshot listener|FirebaseConnector, Lottery|
+|Creates a lottery associated with a campsite|Lottery, FirebaseConnector|
+|Validates required information, registration timing, booking timing, and overlapping booking periods|LotteryValidator, Lottery|
+|Initializes the entrant count when creating a lottery|Lottery|
+|Updates registration dates, booking dates, winner count, capacity, and lottery details|Lottery, Firestore|
+|Checks restrictions on changes after registration begins|LotteryValidator, LotteryCapacityValidator|
+|Updates selected fields without overwriting the current entrant count|Firestore|
+|Reports creation and update results through callbacks|FirebaseConnector, Firestore|
+|Planned: stores the participating campsite links for a shared lottery|Firestore, Campsite|
 
 ### LotteryController
+
 |Responsibilities|Collaborators|
 |---|---|
-|Gets all lotteries for a campsite| LotteryModel|
-|Gets the active lottery for a campsite| |
-|Creates lottery(s) for one or more campsites| |
-|Updates registration period, winner count or capacity| WaitingListModel |
-|Get lottery registration period||
-|Get bookings of the corresponding campsite|ReservationModel|
-|Checks whether registration is open|  |
-|Verify if user is already in waiting list||
-|Enters user in lottery||
-|Removes user from lottery||
-|Retrieves all users in specific lottery||
-|Check amount of entrants in lottery||
-|Triggers the draw when registration closes| |
-|Get lottery winners||
-|Confirm winning and add reservation| |
-|Get campsite rules and policies| CampsiteModel|
-|Records notification sent| NotificationsModel|
-|Updates the booking period|LotteryModel|
-|Updates lottery settings|LotteryModel|
+|Requests lottery creation and forwards operation results|LotteryModel|
+|Finds a lottery by campsite ID or lottery ID|LotteryModel, Lottery|
+|Requests updates to registration and booking periods|LotteryModel|
+|Requests changes to winner count and waiting list capacity|LotteryModel|
+|Requests validated lottery detail updates|LotteryModel|
+|Planned: verifies the current account owns the participating campsites before lottery changes|Account, CampsiteModel|
+|Planned: requests stored draw results without performing scheduled draws inside the Android controller|LotteryModel|
 
 ### LotteryView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Show button to entrant/admin to join lottery| LotteryController |
-|Show button to entrant/admin to leave lottery| |
-|Shows owner controls to create lottery|  |
-|Allows owner to modify lottery details||
-|Allow owner to send notification(/message?) to entrants in their lottery||
-|Sends notification of winning to users||
-|Sends notification of losing to users||
-|Shows confirmation screen from notification including calendar view of booked dates for campsite||
-|Displays rules and policies before allowing final confirmation||
-|Allows winner to book campsite for chosen date||
-|Send confirmation notification (and email?) of reservation (CSV?) | |
-|Shows lottery winner button to decline| |
-|Shows list of lottery's winners to the owner after the draw| |
-|Shows the number of entrants on the waiting list||
-|Shows the full waiting list to the campsite owner| |
-|Displays registration and booking period inputs|LotteryController|
-|Displays the number of winners input|LotteryController|
-|Displays the waitlist capacity input|LotteryController|
-|Allows owner to enable or disable the lottery|LotteryController|
+|Displays lottery creation, details, and editing screens|LotteryController, Lottery|
+|Collects lottery name, registration dates, booking dates, winner count, and optional capacity|LotteryController|
+|Displays validation errors and save feedback|LotteryController|
+|Displays current entrant count and configured capacity|Lottery|
+|Restricts editing controls according to the registration period|Lottery|
+|Requests navigation after creation, editing, or Back actions|MainActivity|
+|Planned: displays owner-only controls using the current account and campsite ownership|Account, Campsite|
+|Planned: displays the lottery waiting list and stored draw results|WaitingListController, LotteryController|
+|Planned: allows selection of multiple owned campsites for a shared lottery|CampsiteController, Account|
+|Planned: opens notification composition for selected lottery entrants|NotificationsView|
 
+### LotteryValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks a campsite ID is supplied|None|
+|Checks registration start and end timestamps are ordered correctly|None|
+|Checks booking start and end timestamps are ordered correctly|None|
+|Checks booking periods do not overlap another lottery for the same campsite|None|
+|Checks registration ends before booking begins|None|
+|Checks whether registration has started before allowing restricted edits|None|
+|Checks registration starts in the future|None|
+|Checks the winner count is positive|None|
 
 ### LotteryCapacityValidator
+
 |Responsibilities|Collaborators|
 |---|---|
-|Validates the maximum waitlist capacity|Lottery|
-|Checks whether the waitlist capacity is a valid value|LotteryModel|
+|Checks capacity is positive when a limit is supplied|None|
+|Checks capacity changes against whether registration has started|None|
+|Rejects decreasing or removing an existing capacity after registration begins|None|
+
+### LotteryDrawScheduler (Planned)
+
+|Responsibilities|Collaborators|
+|---|---|
+|Runs periodic draw checks in a trusted Firebase backend rather than relying on an open Android app|Cloud Scheduler, Cloud Functions for Firebase|
+|Finds undrawn lotteries whose registration periods have ended|Firestore|
+|Requests a draw for each eligible lottery|LotteryDrawService|
+|Allows repeated scheduler invocations without creating duplicate completed draws|LotteryDrawService|
+
+### LotteryDrawService (Planned)
+
+|Responsibilities|Collaborators|
+|---|---|
+|Runs draw logic inside the trusted backend|Cloud Functions for Firebase, Firebase Admin SDK|
+|Reads lottery configuration and eligible waiting list entries|Firestore, Lottery, WaitingUser|
+|Randomly selects distinct winners up to the configured limit|Lottery, WaitingUser|
+|Randomizes the remaining eligible entrants into a backup order|WaitingUser|
+|Stores results and draw completion atomically to prevent duplicate draws|Firestore|
+|Creates a reservation opportunity for each selected winner|ReservationModel|
+|Promotes the next eligible backup after a winner declines without exceeding the winner limit|Firestore, ReservationModel|
+|Records winner and non-winner notification requests|NotificationsModel|
+|Leaves stored results available in the app when push notifications are disabled|Firestore|
 
 ## WaitingList
+
 ### WaitingUser
-|Responsibilities|Collaborators|
-|---|---|
-|Holds a unique waiting list registration ID|DataHolder|
-|Holds the lottery ID it belongs to|Lottery|
-|Holds the account ID of entrant who joined|Account|
-|Holds the join timestamp of entrant||
 
-### WaitingListModel
 |Responsibilities|Collaborators|
 |---|---|
-|Stores waiting list entries in Firestore|Firestore|
-|Creates a consistent registration ID using lottery ID and account ID|WaitingUser|
-|Checks whether an entrant has already joined a lottery|Firestore|
-|Creates an entry with lottery ID, account ID, and join timestamp|WaitingUser|
-|Verifies the lottery exists before registration|Firestore|
-|Checks whether the lottery registration period is open|WaitingListValidator|
-|Prevents duplicate waiting list registrations|WaitingListValidator, Firestore|
-|Uses Firestore transactions to register entrants|Firestore|
-|Deletes an entrant's waiting list entry using a transaction|Firestore|
-|Checks the drawCompleted flag when available before removing an entrant|Firestore|
-|Reports success and errors using callbacks|WaitingListController|
-|Implements waiting list operations defined by the gateway|WaitingListGateway|
-
-### WaitingListController
-|Responsibilities|Collaborators|
-|---|---|
-|Handles requests to join a lottery waiting list|WaitingListGateway|
-|Validates that the lottery ID is provided before joining||
-|Validates that the account ID is provided before joining||
-|Delegates waiting list registration requests to the model|WaitingListGateway|
-|Checks whether an entrant has already joined a lottery|WaitingListGateway|
-|Handles requests to leave a lottery waiting list|WaitingListGateway|
-|Validates required IDs before leaving||
-|Delegates waiting list removal requests to the model|WaitingListGateway|
-|Forwards success and error callbacks to the view|CampsiteDetailView|
+|Holds the waiting list registration ID|DataHolder|
+|Holds the lottery ID and entrant account ID|None|
+|Holds the join timestamp|None|
+|Planned: holds the draw outcome, offer status, and backup position|None|
 
 ### WaitingListGateway
+
 |Responsibilities|Collaborators|
 |---|---|
-|Defines the operations for checking waiting list membership|WaitingListController|
-|Defines the operations for joining a lottery waiting list|WaitingListController|
-|Defines the operations for leaving a lottery waiting list|WaitingListController|
-|Allows the controller to work with different waiting list implementations|WaitingListModel|
+|Defines operations for checking waiting list membership|WaitingListController|
+|Defines operations for joining and leaving a waiting list|WaitingListController|
+|Allows waiting list storage implementations to be substituted|WaitingListModel|
+
+### WaitingListModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Implements waiting list operations|WaitingListGateway|
+|Creates a consistent registration ID from lottery and account IDs|None|
+|Checks existing waiting list membership|Firestore|
+|Verifies the lottery exists and registration is open|Firestore, WaitingListValidator|
+|Verifies the account exists and is not pending deletion|Firestore|
+|Checks capacity and prevents duplicate registration|Firestore, WaitingListValidator|
+|Creates a timestamped waiting list entry and increments entrant count in the same transaction|Firestore, WaitingUser|
+|Removes an entry and decrements entrant count in the same transaction|Firestore|
+|Prevents departure when the stored drawCompleted flag is true|Firestore|
+|Reports operation results through callbacks|WaitingListGateway|
+|Planned: retrieves waiting list members and draw statuses for an authorized owner|Firestore, WaitingUser|
+
+### WaitingListController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Validates required lottery and account IDs|None|
+|Requests waiting list membership checks|WaitingListGateway|
+|Delegates waiting list joining and departure|WaitingListGateway|
+|Forwards successful results and errors to the requesting screen|WaitingListGateway|
+|Planned: verifies lottery ownership before returning an owner's entrant list|Account, LotteryModel|
+|Planned: requests entrant details and draw statuses for an owner|WaitingListGateway, AccountsModel|
 
 ### WaitingListValidator
+
 |Responsibilities|Collaborators|
 |---|---|
-|Checks whether the current time is within the lottery registration period||
-|Checks whether the entrant has already joined||
-|Determines whether an entrant can join based on registration time and membership|WaitingListModel|
-|Checks whether the number of entrants is below the configured capacity||
+|Checks whether the current time is within the registration period|None|
+|Checks whether an entrant has already joined|None|
+|Determines whether registration is allowed from time and membership information|None|
+|Checks whether entrant count is below a configured capacity|None|
 
 ## ReservationList
+
 ### ReservedUser
-|Responsibilities|Collaborators|
-|---|---|
-|Holds the account ID who reserved|  |
-|Holds campsite ID reserved||
-|Holds booked dates| |
-|Holds cancelled state (default false)||
 
-### ReservationModel
 |Responsibilities|Collaborators|
 |---|---|
-|Stores reservations in Firestore| FirebaseConnector |
-|Creates a reservation record| ReservedUser|
-|Updates a reservation's status|  |
-|Gets list of reservations by account ID or campsite ID| |
+|Holds the reservation document ID|DataHolder|
+|Holds the entrant account ID and campsite ID|None|
+|Holds the booked start and end dates|Date|
+|Holds whether the reservation is cancelled|None|
+|Planned: holds lottery opportunity, guest count, and price information|None|
+|Planned: holds cancellation or rejection details and refund status|None|
+|Planned: holds the rules acknowledgment timestamp and applicable rules version|None|
 
-### ReservationController
-|Responsibilities|Collaborators|
-|---|---|
-|Cancels a reservation and refunds entrant| ReservationModel |
-|Rejects a reservation and refunds entrant|  |
-|Filters for a certain user's active/past/cancelled reservations|AccountsModel|
-|Filters for a certain campsite's active/past/cancelled reservations|CampsiteModel|
-|Generates the CSV export for a reservation list| |
-|Records notification sent| NotificationsModel|
+### ReservationModel (Planned)
 
-### ReservationView
 |Responsibilities|Collaborators|
 |---|---|
-|Shows an entrant's active reservations| ReservationController |
-|Shows an entrant's past reservations| |
-|Shows an entrant's cancelled reservations||
-|Shows a "Cancel Reservation" button to entrants| |
-|Send cancellation notification (and email?) of reservation (CSV?) | |
-|Shows the owner a campsite's active reservations| |
-|Shows the owner a campsite's past reservations| |
-|Shows the owner a campsite's cancelled reservations||
-|Shows the owner a button to reject a reservation||
-|Shows a "Download CSV" button| |
-|Allow campsite owner to send messages (notifications?) to user reserving their campsite| |
+|Stores and retrieves reservation records|Firestore, ReservedUser|
+|Loads active, past, and cancelled reservations for an account or campsite|Firestore, ReservedUser|
+|Calculates available dates from campsite availability and confirmed reservations|Campsite, ReservedUser|
+|Verifies the selected entrant has an unused winning opportunity|Firestore|
+|Creates a reservation and consumes the opportunity in the same transaction|Firestore, ReservedUser|
+|Prevents duplicate confirmation and conflicting bookings|Firestore|
+|Stores the required rules acknowledgment with the reservation|Firestore, ReservedUser|
+|Cancels or rejects reservations while retaining their history|Firestore, ReservedUser|
+|Releases dates held by cancelled or rejected reservations|Firestore|
+|Records confirmation, cancellation, and rejection notification requests|NotificationsModel|
+
+### ReservationController (Planned)
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the current account can view or change the requested reservation|Account, AccountsModel, CampsiteModel|
+|Loads an entrant's reservations or an owner's campsite reservations|ReservationModel|
+|Classifies reservations as active, past, or cancelled|ReservedUser|
+|Validates selected campsite, dates, guest count, and winning opportunity|ReservationModel, Campsite, ReservedUser|
+|Requires acknowledgment when the campsite's rules require it|Campsite, ReservedUser|
+|Requests reservation confirmation and forwards results|ReservationModel|
+|Confirms a winner's decline and releases the opportunity|ReservationModel, LotteryDrawService|
+|Checks cancellation or rejection is allowed before the stay begins|ReservedUser|
+|Requests cancellation or owner rejection and forwards results|ReservationModel|
+|Generates reservation and cancellation CSV content|ReservedUser, Campsite|
+|Reports validation and storage errors to the view|ReservationView|
+
+### ReservationView (Planned)
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays active, past, and cancelled reservations for the current entrant or campsite owner|ReservationController, Account|
+|Displays reservation details, guest count, price, and booking status|ReservedUser, Campsite|
+|Displays the owner's booking calendar and booked dates|ReservationController|
+|Allows a lottery winner to select an eligible campsite and available dates|ReservationController, Campsite|
+|Displays rules and requires acknowledgment before confirmation when applicable|Campsite, ReservationController|
+|Displays confirmation or decline actions for a winning opportunity|ReservationController|
+|Displays cancellation policy and confirms cancellation or owner rejection|Campsite, ReservationController|
+|Displays cancellation reason, responsible account, timestamp, and refund status|ReservedUser|
+|Displays reservation confirmation even when push notifications are disabled|ReservedUser|
+|Saves generated reservation or cancellation CSV content to the selected destination|ReservationController, Android Storage Access Framework|
+|Opens a conversation for the selected reservation|MessagesView|
+|Displays loading, empty, success, and error states|ReservationController|
 
 ## Accounts
+
 ### Account
+
 |Responsibilities|Collaborators|
 |---|---|
-|Holds user device ID||
-|Holds user name||
-|Holds user email||
-|Holds user phone number||
-|Holds user notification preference (true/false)||
-|Holds user type (entrant/owner/admin) ||
-|Holds user optional profile image||
+|Holds the device identifier used as the account document ID|DataHolder|
+|Holds the name, email, and phone number|None|
+|Holds the current stored user type|None|
+|Holds the saved notification preference|None|
+|Holds the optional profile image path|None|
+|Planned: holds available roles and owner privilege status|None|
 
 ### AccountsModel
+
 |Responsibilities|Collaborators|
 |---|---|
-|Stores account information in Firestore|Firestore|
-|Retrieves an existing account using the device ID|Account|
-|Creates a new account linked to the device ID|Account, Firestore|
-|Checks whether an account exists for the device|Firestore|
-|Creates an account automatically if one does not exist|Account|
-|Updates account details such as name, email, and phone number|Account, Firestore|
-|Deletes an account|Firestore|
-|Reports results of account reads and updates|AccountsController|
-|Reads the saved notification preference and defaults it to enabled when missing|Account, Firestore|
-|Saves a notification preference without changing other account fields|Firestore|
-|Retrieves all registered profiles for administrator browsing|FirebaseConnector|
-|Updates account information after profile image removal|FirebaseConnector|
-|Reports profile deletion success or failure using callbacks|AccountsController|
-|Updates the registered profile list after deletion|FirebaseConnector|
+|Reads and stores account information in the accounts collection|Firestore, Account|
+|Retrieves an account by device ID without automatically creating a replacement|Firestore, Account|
+|Creates a device-linked entrant account when none exists|Firestore, Account|
+|Updates personal information while preserving unrelated fields|Firestore, Account|
+|Reads notification preferences and defaults missing preferences to enabled|Firestore, Account|
+|Saves a notification preference without replacing other account fields|Firestore|
+|Observes all profiles and returns a removable snapshot listener|Firestore, Account, ListenerRegistration|
+|Marks a profile as pending deletion before cleanup|Firestore|
+|Removes the profile's waiting list entries and updates affected lottery entrant counts|Firestore|
+|Cancels active reservations while preserving past reservation history|Firestore|
+|Records the administrator and cancellation details on affected reservations|Firestore|
+|Deletes the profile after related cleanup succeeds|Firestore|
+|Checks the selected profile image still matches the saved reference|Firestore, Account|
+|Deletes the stored profile image and clears its reference without clearing a newer image|FirebaseConnector, FirebaseStorage, Firestore|
+|Reports account, preference, deletion, and image operation results through callbacks|Firestore|
+|Planned: records owner notifications after profile-related reservation cancellation|NotificationsModel|
+|Planned: stores role membership and owner privilege changes|Firestore, Account|
+|Planned: stores profile image uploads and their references|FirebaseConnector, FirebaseStorage, Account|
 
 ### AccountsController
+
 |Responsibilities|Collaborators|
 |---|---|
-|Get a list of all accounts|AccountsModel|
-|Filter list of accounts by user type||
-|Filter accounts for profile image only||
-|Retrieves the user device ID using Settings.Secure.ANDROID_ID|Settings.Secure|
-|Initializes the user's account when the app launches|AccountsModel|
-|Retrieves an existing account using the device ID|AccountsModel|
-|Creates a new account if the device is not registered|AccountsModel|
-|Gets user by device ID|AccountsModel|
-|Delete a certain profile||
-|Adds a profile image||
-|Delete a certain image on profile||
-|Validates name, email, and phone before updating the profile|ProfileValidator|
-|Prevents invalid personal information from being saved|ProfileValidator|
-|Update details of a profile|AccountsModel|
-|Reports updated account information or errors|AccountsModel|
-|Validates the account ID before changing notification preferences|Account|
-|Requests that the notification preference be saved|AccountsModel|
-|Returns the updated account or a save error to the settings screen|Account, SettingsView|
-|Handles administrator requests to browse profiles|AccountsModel|
-|Handles administrator requests to delete profiles|AccountsModel|
-|Delegates profile deletion requests to the model|AccountsModel|
-|Reports profile deletion success or failure to the view|AccountsView|
+|Retrieves the device identifier|Settings.Secure|
+|Initializes the current device account without a username or password|AccountsModel, Account|
+|Retrieves an account by its validated device ID|AccountsModel|
+|Validates personal information before saving changes|ProfileValidator, Account|
+|Requests profile updates and returns the updated account|AccountsModel, Account|
+|Validates the account ID before saving notification preferences|Account|
+|Requests preference changes and returns the updated account or error|AccountsModel, Account|
+|Checks the current account is an identified admin before profile or image removal|Account|
+|Validates the target profile ID before deletion|Account|
+|Delegates profile deletion and profile-image removal|AccountsModel, Account|
+|Planned: handles self-profile deletion and warns about active reservations|AccountsModel, ReservationModel, Account|
+|Planned: handles profile image upload requests|AccountsModel|
+|Planned: verifies admin authority before requesting owner privilege removal|Account, AccountsModel, ModerationModel|
 
 ### AccountsView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Display a list of profiles|AccountsController|
-|Display a list of filtered profiles||
-|Display all uploaded profile images to admin||
-|Display self profile details|Account|
-|Displays detail of a profile|Account|
-|Show button to update profile||
-|Displays editable name, email, and phone number fields|Account|
-|Sends updated personal information to the controller|AccountsController|
-|Displays validation errors for invalid information|AccountsController|
-|Displays saved profile information|Account|
-|Displays an entry for account settings|MainActivity|
-|Displays an entry for app policy and guidelines|MainActivity|
-|Show button to self or admin to delete profile||
-|Show button to admin to delete image on profile||
-|Allows administrator to select a profile|AccountsController|
-|Displays DELETE PROFILE button for administrators||
-|Displays a confirmation dialog before profile deletion||
-|Allows administrator to cancel profile deletion||
-|Requests deletion of the selected profile|AccountsController|
-|Displays success or error feedback after profile deletion|AccountsController|
-|Returns to the profile list after successful deletion|MainActivity|
+|Displays the current account overview and personal information|Account|
+|Displays entries for personal information, settings, and policy|MainActivity|
+|Collects editable name, email, and phone number|Account|
+|Submits personal information changes|AccountsController|
+|Displays validation, saving, and saved-profile feedback|AccountsController|
+|Reports an updated account to the navigation host|MainActivity, Account|
+|Requests Back navigation|MainActivity|
+|Planned: provides profile image upload controls|AccountsController, Android Photo Picker|
+|Planned: confirms self-profile deletion and warns about active reservations|AccountsController, ReservationController|
+|Planned: provides access to available role interfaces without replacing the account|RoleController|
+
+### ProfileValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the name is not blank|None|
+|Checks email address format|None|
+|Checks phone number format|None|
+|Returns a validation error or indicates the information is valid|None|
 
 ### SettingsView
 
@@ -630,53 +651,228 @@
 |---|---|
 |Displays the saved notification preference as a toggle|Account|
 |Requests notification preference changes|AccountsController|
-|Disables the toggle while a save is pending||
-|Displays saving feedback and save errors||
-|Reports the updated account after a successful save|MainActivity|
-|Requests Back navigation to the previous screen|MainActivity|
+|Disables further changes while a save is pending|None|
+|Displays saving feedback and errors|AccountsController|
+|Reports the updated account after a successful save|MainActivity, Account|
+|Requests Back navigation|MainActivity|
 
 ### PolicyView
 
 |Responsibilities|Collaborators|
 |---|---|
-|Displays the app policy and guidelines from local string resources||
-|Allows the policy and guidelines to be scrolled||
-|Requests Back navigation to the previous screen|MainActivity|
+|Displays the app policy and guidelines|Android String Resources|
+|Allows the policy content to scroll|Compose ScrollState|
+|Requests Back navigation|MainActivity|
 
-### ProfileValidator
+### RoleController (Planned)
+
 |Responsibilities|Collaborators|
 |---|---|
-|Validates name, email, and phone number|AccountsController|
-|Rejects blank names||
-|Checks whether an email address has a valid format||
-|Checks whether a phone number has a valid format||
-|Returns an error message for invalid personal information|AccountsController|
-|Allows valid information to proceed to profile updating|AccountsController|
+|Reads the roles available to the current account|Account, AccountsModel|
+|Changes the displayed role interface while preserving account identity and admin privileges|Account, MainActivity|
+|Rejects selection of a role the account does not hold|Account|
+|Checks ownership and role requirements for protected actions|Account, Campsite|
+|Uses authenticated identity and stored privileges for backend authorization|Firebase Authentication, Firestore Security Rules|
+|Reports role-loading or role-switching failures|AccountsView|
 
-## Notifications
+## Administration
+
+### AdminTestingMenu
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays navigation options for campsite, profile, and image browsing|MainActivity|
+|Invokes the selected browsing navigation callback|MainActivity|
+|Requests navigation to the previous screen|MainActivity|
+
+### AdminCampsiteListView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the supplied current account is an identified admin|Account|
+|Displays the supplied campsite list|Campsite|
+|Displays campsite name, location, owner ID, maximum occupancy, and rating|Campsite|
+|Displays campsite images or a placeholder using the supplied image callback|CampsiteController, Coil|
+|Displays loading, error, and empty-list feedback|CampsiteModel|
+|Requests navigation to selected campsite details|MainActivity|
+|Requests Back navigation|MainActivity|
+
+### AdminBrowseProfileView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the supplied current account is an identified admin|Account|
+|Observes registered profiles and releases the listener when leaving|AccountsModel, ListenerRegistration|
+|Displays profile name, email, phone number, user type, and image|Account, Coil|
+|Loads a selected profile by ID before displaying its details|AccountsController|
+|Displays loading, empty, error, and missing-profile feedback|AccountsModel, AccountsController|
+|Confirms profile removal before submitting the request|AccountsController, Account|
+|Displays removal progress and errors and prevents repeated actions while pending|AccountsController|
+|Returns to browsing only after confirmed removal|MainActivity|
+|Planned: filters owner profiles and confirms privilege removal with a recorded reason|AccountsController, ModerationModel|
+
+### AdminImage
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the parent record ID and display name|None|
+|Holds the selected image path|None|
+|Identifies whether the parent is a profile or campsite|None|
+|Planned: holds image identity and upload-date metadata for moderation browsing|None|
+
+### AdminBrowseImageView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the supplied current account is an identified admin|Account|
+|Observes profile image references and releases the profile listener when leaving|AccountsModel, ListenerRegistration|
+|Reads main and promotional campsite image references|CampsiteModel, Campsite|
+|Removes duplicate paths for the same campsite before building the image list|Campsite|
+|Builds image records associated with their parent profile or campsite|AdminImage, Account, Campsite|
+|Passes images, loading states, errors, and operation callbacks to the browser|AdminImageBrowser|
+
+### AdminImageBrowser
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the current account is an identified admin|Account|
+|Displays image thumbnails and associated parent information|AdminImage, StorageImage|
+|Displays a larger preview of the selected image|AdminImage, StorageImage|
+|Confirms image removal before invoking the supplied callback|AdminImage, MainActivity|
+|Displays removal progress and errors without directly accessing Firebase|None|
+|Clears selection after successful removal|None|
+|Handles Back navigation between preview, image list, and the previous screen|MainActivity|
+|Planned: displays upload dates and stored moderation outcomes|AdminImage, ModerationModel|
+
+### StorageImage
+
+|Responsibilities|Collaborators|
+|---|---|
+|Resolves an image path using the supplied asynchronous loader|CampsiteController|
+|Displays the resolved image|Coil|
+|Displays loading and missing-image feedback|None|
+|Ignores image callbacks after the component leaves the screen|Compose DisposableEffect|
+
+### ModerationRecord (Planned)
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the moderation action ID and target type and ID|None|
+|Holds the responsible administrator ID|None|
+|Holds the reason, timestamp, and action status|None|
+
+### ModerationModel (Planned)
+
+|Responsibilities|Collaborators|
+|---|---|
+|Stores image-removal and owner-privilege moderation records|Firestore, ModerationRecord|
+|Records administrator, target, reason, timestamp, and outcome|Firestore, ModerationRecord|
+|Removes owner privileges without erasing reservation or lottery history|Firestore, Account|
+|Hides moderated owners' listings and prevents new lottery registrations or bookings|Firestore|
+|Retrieves moderation history for authorized administrators|Firestore, ModerationRecord|
+
+## Notifications (Planned)
+
 ### Notification
+
 |Responsibilities|Collaborators|
 |---|---|
-|Stores timestamp of notification||
-|Stores user ID of sender of notification||
-|Stores content of notification||
-|Stores type of delivered (notifications/message)||
+|Holds the notification ID, sender, and intended recipients|None|
+|Holds message content, event type, and timestamp|None|
+|Holds associated campsite, lottery, or reservation identifiers|None|
+|Holds per-recipient processing and delivery-status information|None|
 
 ### NotificationsModel
+
 |Responsibilities|Collaborators|
 |---|---|
-|Stores a list of all notifications in Firebase| FirebaseConnector|
-|Add a new notification to the list| Notification |
+|Stores notification requests and notification history|Firestore, Notification|
+|Records lottery results, reservation changes, and removal notification events|Firestore, Notification|
+|Retrieves notifications sent by a specified owner|Firestore, Notification|
+|Retrieves notification records for authorized admin review|Firestore, Notification|
+|Stores processing results without treating a queued request as confirmed delivery|Firestore, Notification|
 
 ### NotificationsController
+
 |Responsibilities|Collaborators|
 |---|---|
-|Get full list of notifications|NotificationsModel|
-|Filter notifications list by sender||
-|Filter notifications list by time range||
+|Checks the owner can send notifications for the selected lottery|Account, LotteryModel, CampsiteModel|
+|Validates non-empty content and at least one recipient|Notification|
+|Loads eligible recipients from the selected waiting list|WaitingListModel|
+|Requests notification creation and forwards results|NotificationsModel|
+|Loads an owner's sent notifications|NotificationsModel, Account|
+|Checks admin authority before loading complete notification logs|Account|
+|Filters notification logs by sender, recipient, date, or status|Notification|
+|Requests notification details and recipient outcomes|NotificationsModel|
 
 ### NotificationsView
+
 |Responsibilities|Collaborators|
 |---|---|
-|Displays all notifications ever sent|NotificationsController|
-|Displays filtered notifications||
+|Allows an owner to compose a notification for selected or all waiting list entrants|NotificationsController|
+|Displays validation and submission results|NotificationsController|
+|Displays the owner's sent notifications with recipient and status details|NotificationsController, Notification|
+|Displays admin notification logs and filter controls|NotificationsController, Account|
+|Displays received event details and requests relevant navigation|Notification, MainActivity|
+|Displays loading, empty, and error states|NotificationsController|
+
+### NotificationSender
+
+|Responsibilities|Collaborators|
+|---|---|
+|Processes notification requests in a trusted Firebase backend|Cloud Functions for Firebase, Firebase Admin SDK|
+|Loads the recipient's current notification preference and device registration tokens|Firestore|
+|Skips push sending when the recipient has opted out|Account|
+|Sends eligible requests to the Firebase Cloud Messaging backend|Firebase Admin SDK, Firebase Cloud Messaging|
+|Prevents duplicate processing of the same notification request|Firestore, Notification|
+|Records skipped, accepted, and failed send outcomes without claiming acceptance proves device delivery|NotificationsModel|
+|Keeps server credentials outside the Android application|Cloud Functions for Firebase|
+
+### AppMessagingService
+
+|Responsibilities|Collaborators|
+|---|---|
+|Receives messages on the Android device through Firebase Cloud Messaging|FirebaseMessagingService|
+|Registers and refreshes the device token associated with the current account|Firebase Messaging, AccountsModel, Account|
+|Checks notification permission and current preference before displaying app-handled notifications|Account, Android Notification Permission|
+|Displays supported notifications on the device|NotificationManager|
+|Opens the associated campsite, lottery, or reservation when selected|MainActivity, PendingIntent|
+
+## Messages (Planned)
+
+### Message
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the message ID, sender ID, and recipient ID|None|
+|Holds the associated reservation and campsite IDs|None|
+|Holds message content and timestamp|None|
+
+### MessagesModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Stores reservation-related messages|Firestore, Message|
+|Observes messages for a conversation in chronological order|Firestore, Message, ListenerRegistration|
+|Retrieves complete message records for authorized admin review|Firestore, Message|
+
+### MessagesController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Verifies the sender is the owner or entrant associated with the reservation|Account, ReservationModel, CampsiteModel|
+|Rejects empty message content|Message|
+|Requests message storage and forwards results|MessagesModel|
+|Loads conversations for their authorized participants|MessagesModel, Account|
+|Checks admin authority before loading complete message logs|Account|
+|Filters admin logs by sender, recipient, campsite, reservation, or date|Message|
+
+### MessagesView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays reservation conversations with sender and timestamp|MessagesController, Message|
+|Allows authorized participants to compose and send messages|MessagesController|
+|Displays admin message logs in reverse chronological order|MessagesController, Account|
+|Provides combined message filters and full-message details|MessagesController, Message|
+|Displays loading, empty, sending, and error feedback|MessagesController|
