@@ -1,7 +1,30 @@
+## General Helpers
 ### FirebaseConnector
 |Responsibilities|Collaborators|
 |---|---|
-|Connects to the Firebase Firestore database||
+|Connects to a given Firestore collection|Firestore|
+|Adds a document to the target collection|DataHolder|
+|Updates a document||
+|Removes a document||
+|Initializes a listener to the target collection||
+|Gets a resource from the Firebase storage||
+
+### DataHolder
+|Responsibilities|Collaborators|
+|---|---|
+|Is the super class for data classes to inherit from||
+
+### LocalConverter
+|Responsibilities|Collaborators|
+|---|---|
+|Converts a given time to a given timezone|TimeZone|
+
+### PermissionHandlers
+|Responsibilities|Collaborators|
+|---|---|
+|Gets required permissions|ManagedActivityResultLauncher|
+|Gets device location|FusedLocationProviderClient|
+|Saves a given image to device||
 
 ## Campsites
 ### Campsite
@@ -12,68 +35,78 @@
 |Holds the location of the campsite | |
 |Holds the description of the campsite| |
 |Holds the maximum occupancy of the campsite| |
-|Holds the map location/geolocation of the campsite| |
+|Holds the geolocation of the campsite| |
 |Holds the optional image of the campsite| |
 |Holds the tags of the campsite| |
 |Holds the owner of the campsite| |
 |Holds the booking period of the campsite| |
-|Holds the allowed winner amount of the campsite| |
 |Holds the rating values of the campsite| |
 |Holds the rules & policies of the campsite| |
 |Holds the optional promo image(s) path(s)| |
+|Holds the price per night of the campsite| |
+|Holds whether or not rules agreement is required for this campsite| |
 
 ### CampsiteModel
 |Responsibilities|Collaborators|
 |---|---|
+|Keeps a listener to the Firestore||
 |Stores a list of all Campsites in Firestore| FirebaseConnector |
-|Creates a new campsite with name, location, description, maximum occupancy, map location and tags| Campsite|
+|Creates a new campsite with name, location, description, maximum occupancy| Campsite|
 |Updates values of a campsite| |
-|Reads values of a campsite| |
 |Deletes a campsite| |
+|Gets the main image of a campsite| |
+|Stops listening to the Firestore| |
 
 ### CampsiteController
 |Responsibilities|Collaborators|
 |---|---|
 |Get list of all Campsites| CampsiteModel|
-|Get campsite detail by ID||
-|Filters campsites by search query string|  |
-|Filters campsites by location| |
-|Filters campsites by date| |
-|Filters campsites by number of guests| | 
-|Filters campsites by owner| |
-|Get campsite lottery details|LotteryModel|
-|Modify the detail field(s) of a given campsite|| 
+|Get campsite by ID||
 |Add a campsite||
-|Delete a campsite||
-|Get campsite's reservated dates|ReservationModel|
-|Adds rating to a campsite||
-|Gets average of all rating values of a campsite||
+|Delete a campsite (unimplemented)||
+|Search for a campsite given filters using check helpers|UserFilter|
+|Checks a campsite's name against a given search string||
+|Checks if a campsite's location is with a given radius||
+|Checks if a campsite's booking date range is within a given one||
+|Checks if a campsite can hold a given amount of guests||
+|Gets a campsite's main image by ID||
 
-### CampsiteView
+### CampsiteDetailView
 |Responsibilities|Collaborators|
 |---|---|
-|Displays a summary of all campsites, including name, location, maximum occupancy, and rating| CampsiteController|
-|Display a filtered list of campsites| |
-|Displays all details of a specific campsite| |
-|Displays map of geolocation of campsite||
-|Displays lottery details of a campsite| |
-|Show button to owner to register campsite| |
-|Show button to owner to update details on campsite||
-|Show search bar for campsites to entrants/admin| |
-|Show button to owner to generate QR code to campsite details|CampsiteQRCode|
-|Show button to owner to add optional promo image(s) to campsite||
-|Show button to owner/admin to remove campsite||
-|Show button to admin to remove optional promo image(s)||
-|Display campsite reservations in calendar||
-|Display average rating of campsite||
-|Shows scoring dropdown to entrants/admin to rate campsite||
+|Displays details on a given campsite|Campsite|
+|Displays a QR code for the campsite|QRCodeHandler|
+|Saves the QR code to user device|PermissionHandler|
 
-### CampsiteQRCode
+### CampsiteSummaryView
 |Responsibilities|Collaborators|
 |---|---|
-|Generates a QR code| |
-|Scans a QR code| |
-|Redirect to campsite details page|CampsiteView|
+|Shows a summary list view of all campsites||
+|Keeps the user's current filters|UserFilter|
+|Allows user to filter for campsites|UserFilterManager|
+|Allows user to search for campsites within a radius|FusedLocationProviderClient|
+|Displays an error if filters are unacceptable||
+
+### UserFilter
+|Responsibilities|Collaborators|
+|---|---|
+|Holds search string||
+|Holds device location||
+|Holds a distance limit||
+|Holds a date range to search in||
+|Holds a number of guests||
+|Resets self to a default state||
+
+### UserFilterManager
+|Responsibilities|Collaborators|
+|---|---|
+|Displays UI to change filters|UserFilter|
+
+### QRCodeHandler
+|Responsibilities|Collaborators|
+|---|---|
+|Generates a QR code image| |
+|Opens a camera and scans a QR code| |
 
 ## Lottery
 ### Lottery
