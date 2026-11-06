@@ -56,6 +56,10 @@
 |Passes existing campsite information to the editing form|CampsiteFormView|
 |Displays a success message after campsite details are updated|CampsiteFormView|
 |Returns to the previous screen after registration or editing|CampsiteFormView|
+|Navigates to the admin testing menu|AdminTestingMenu
+|Navigates to the admin campsite browsing screen|AdminCampsiteListView
+|Navigates to the admin profile browsing screen|AccountsView
+|Navigates to the admin image browsing screen|Image administration view
 
 ## Campsites
 ### Campsite
