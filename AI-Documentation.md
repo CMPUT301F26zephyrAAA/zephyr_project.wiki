@@ -4,8 +4,6 @@
 
 **Kacey** : None Used
 
-**Mehak**
-
 **Oluwatimileyin**
 
 **Prerna** 
@@ -65,3 +63,44 @@ joinRejectedAfterRegistrationCloses: Call canJoin(250, 100, 200, false) and asse
 `joinRejec
 Date : November 6, 2026
 https://chatgpt.com/share/6aee2e0b-8698-83ea-ad27-93831135dc12
+
+**Mehakdeep**
+
+AI-01 : Firebase Timestamp Conversion
+Source : Open AI, ChatGPT
+Prompt : Explain how to convert registration and booking dates into timestamps using Kotlin so they can be stored in Firebase and compared with the current date and time.
+Date : November 2026
+
+AI-02 : Selective Firestore Field Updates
+Source : Open AI, ChatGPT
+Prompt : How can I update only specific fields of a lottery document in Firebase Firestore instead of saving the entire document? Explain how to use update() and mapOf() to avoid overwriting the entrantCount when someone joins or leaves the waiting list.
+Date : November , 2026
+
+AI-03 : Firestore Transactions for Waitlist Capacity
+Source : Open AI, ChatGPT
+Prompt : Explain how to use Firestore transactions in Kotlin to check the waiting list capacity before allowing a user to join. How can I safely increment or decrement entrantCount when users join or leave the lottery?
+Date : November , 2026
+
+AI-04 : Handling Missing Entrant Counts
+Source : Open AI, ChatGPT
+Prompt : How can I handle a missing entrantCount field in an existing Firebase lottery document? Explain why treating a missing count as zero can cause problems with waitlist capacity and how to prevent incorrect registrations.
+Date : November , 2026
+ 
+AI-05 : Lottery UI Navigation Integration
+Source : Open AI, ChatGPT
+Prompt : Explain how to connect the lottery settings screen to the campsite details screen using Jetpack Compose Navigation in Kotlin. How can I pass the lottery ID between screens and allow campsite owners to access and edit their lottery settings?
+Date : October–November 2026
+
+AI-06 : Gradle Build and Testing Commands
+Source : Open AI, ChatGPT
+Prompt : Explain how to use Gradle commands such as ./gradlew clean assembleDebug and ./gradlew compileDebugKotlin in an Android Studio project. What does each command do, and how can I use them to check for compilation errors after making changes to my Kotlin code?
+Date : November 2026
+
+AI-07 : Git Commands and Resolving Branch Conflicts
+Source : Open AI, ChatGPT
+Prompt : Explain how Git commands such as git status, git add, git commit, git fetch, git pull, git rebase, git stash, and git push work. How can I use these commands to manage my feature branch, resolve conflicts with remote changes, and update an existing GitHub pull request without losing my work?
+Date : November 2026
+ 
+
+
+
