@@ -1,3 +1,4 @@
+
 ## General Helpers
 ### FirebaseConnector
 |Responsibilities|Collaborators|
@@ -25,6 +26,18 @@
 |Gets required permissions|ManagedActivityResultLauncher|
 |Gets device location|FusedLocationProviderClient|
 |Saves a given image to device||
+
+### MainActivity
+|Responsibilities|Collaborators|
+|---|---|
+|Initializes the user automatically when the app starts|AccountsController|
+|Stores the current device-identified account|Account|
+|Displays account loading and error screens|AccountsController|
+|Navigates to the campsite summary after account initialization|AccountsController|
+|Initializes campsite, lottery, and waiting list controllers|CampsiteController, LotteryController, WaitingListController|
+|Selects a lottery for the campsite details screen|LotteryModel|
+|Passes the current account and waiting list controller to campsite details|CampsiteDetailView|
+|Handles navigation between campsite, lottery, and profile screens|CampsiteDetailView, LotteryView, AccountsView|
 
 ## Campsites
 ### Campsite
@@ -75,8 +88,22 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Displays details on a given campsite|Campsite|
+|Displays promotional images for the campsite|CampsiteController|
+|Displays campsite owner information|AccountsController|
 |Displays a QR code for the campsite|QRCodeHandler|
 |Saves the QR code to user device|PermissionHandler|
+|Displays the Join Lottery button for an available lottery|Lottery|
+|Checks whether an entrant has already joined a lottery|WaitingListController|
+|Allows an entrant to join an active lottery waiting list|WaitingListController|
+|Changes the button to Joined after successful registration|WaitingListController|
+|Prevents joining before registration starts or after it closes|Lottery|
+|Displays the Leave Waiting List option for registered entrants|WaitingListController|
+|Displays a confirmation dialog before leaving the waiting list||
+|Allows the entrant to cancel leaving the waiting list||
+|Removes an entrant from the waiting list after confirmation|WaitingListController|
+|Updates the UI after joining or leaving|WaitingListController|
+|Displays an error message if joining or leaving fails|WaitingListController|
+|Allows campsite owners to navigate to lottery management|LotteryView|
 
 ### CampsiteSummaryView
 |Responsibilities|Collaborators|
@@ -116,6 +143,7 @@
 |Holds a lottery ID| |
 |Holds the campsite IDs listed in this lottery| |
 |Holds the registration period of the campsite| |
+|Holds the booking period of the campsite| |
 |Holds the allowed winner quantity of the campsite||
 |Holds the optional waitlist capacity| |
 
@@ -172,18 +200,55 @@
 ### WaitingUser
 |Responsibilities|Collaborators|
 |---|---|
-|Holds the lottery ID it belongs to| |
-|Holds the account ID of entrant who joined| |
+|Holds a unique waiting list registration ID|DataHolder|
+|Holds the lottery ID it belongs to|Lottery|
+|Holds the account ID of entrant who joined|Account|
 |Holds the join timestamp of entrant||
 
 ### WaitingListModel
 |Responsibilities|Collaborators|
 |---|---|
-|Stores waiting list entries in Firestore| FirebaseConnector |
-|Creates an entry with Lottery ID, account ID, and join timestamp| WaitingUser |
-|Deletes an entry| |
-|Reads all entries for a lottery| |
-|Reports its size| |
+|Stores waiting list entries in Firestore|Firestore|
+|Creates a consistent registration ID using lottery ID and account ID|WaitingUser|
+|Checks whether an entrant has already joined a lottery|Firestore|
+|Creates an entry with lottery ID, account ID, and join timestamp|WaitingUser|
+|Verifies the lottery exists before registration|Firestore|
+|Checks whether the lottery registration period is open|WaitingListValidator|
+|Prevents duplicate waiting list registrations|WaitingListValidator, Firestore|
+|Uses Firestore transactions to register entrants|Firestore|
+|Deletes an entrant's waiting list entry using a transaction|Firestore|
+|Checks the drawCompleted flag when available before removing an entrant|Firestore|
+|Reports success and errors using callbacks|WaitingListController|
+|Implements waiting list operations defined by the gateway|WaitingListGateway|
+
+### WaitingListController
+|Responsibilities|Collaborators|
+|---|---|
+|Handles requests to join a lottery waiting list|WaitingListGateway|
+|Validates that the lottery ID is provided before joining||
+|Validates that the account ID is provided before joining||
+|Delegates waiting list registration requests to the model|WaitingListGateway|
+|Checks whether an entrant has already joined a lottery|WaitingListGateway|
+|Handles requests to leave a lottery waiting list|WaitingListGateway|
+|Validates required IDs before leaving||
+|Delegates waiting list removal requests to the model|WaitingListGateway|
+|Forwards success and error callbacks to the view|CampsiteDetailView|
+
+### WaitingListGateway
+|Responsibilities|Collaborators|
+|---|---|
+|Defines the operations for checking waiting list membership|WaitingListController|
+|Defines the operations for joining a lottery waiting list|WaitingListController|
+|Defines the operations for leaving a lottery waiting list|WaitingListController|
+|Allows the controller to work with different waiting list implementations|WaitingListModel|
+
+### WaitingListValidator
+|Responsibilities|Collaborators|
+|---|---|
+|Checks whether the current time is within the lottery registration period||
+|Checks whether the entrant has already joined||
+|Determines whether an entrant can join based on registration time and membership|WaitingListModel|
+|Checks whether the number of entrants is below the configured capacity||
 
 ## ReservationList
 ### ReservedUser
@@ -222,7 +287,7 @@
 |Send cancellation notification (and email?) of reservation (CSV?) | |
 |Shows the owner a campsite's active reservations| |
 |Shows the owner a campsite's past reservations| |
-|Shows the owner a campsite's cancelled reservations| |
+|Shows the owner a campsite's cancelled reservations||
 |Shows the owner a button to reject a reservation||
 |Shows a "Download CSV" button| |
 |Allow campsite owner to send messages (notifications?) to user reserving their campsite| |
@@ -242,10 +307,14 @@
 ### AccountsModel
 |Responsibilities|Collaborators|
 |---|---|
-|Stores a list of all accounts in Firebase|FirebaseConnector|
-|Create a new account with device ID, name, email, phone number, account type|Account|
-|Updates account details||
-|Deletes an account||
+|Stores account information in Firestore|Firestore|
+|Retrieves an existing account using the device ID|Account|
+|Creates a new account linked to the device ID|Account, Firestore|
+|Checks whether an account exists for the device|Firestore|
+|Creates an account automatically if one does not exist|Account|
+|Updates account details such as name, email, and phone number|Account, Firestore|
+|Deletes an account|Firestore|
+|Reports results of account reads and updates|AccountsController|
 
 ### AccountsController
 |Responsibilities|Collaborators|
@@ -253,11 +322,18 @@
 |Get a list of all accounts|AccountsModel|
 |Filter list of accounts by user type||
 |Filter accounts for profile image only||
-|Gets user by device ID||
+|Retrieves the user device ID using Settings.Secure.ANDROID_ID|Settings.Secure|
+|Initializes the user's account when the app launches|AccountsModel|
+|Retrieves an existing account using the device ID|AccountsModel|
+|Creates a new account if the device is not registered|AccountsModel|
+|Gets user by device ID|AccountsModel|
 |Delete a certain profile||
 |Adds a profile image||
 |Delete a certain image on profile||
-|Update details of a profile||
+|Validates name, email, and phone before updating the profile|ProfileValidator|
+|Prevents invalid personal information from being saved|ProfileValidator|
+|Update details of a profile|AccountsModel|
+|Reports updated account information or errors|AccountsModel|
 
 ### AccountsView
 |Responsibilities|Collaborators|
@@ -265,13 +341,26 @@
 |Display a list of profiles|AccountsController|
 |Display a list of filtered profiles||
 |Display all uploaded profile images to admin||
-|Display self profile details||
-|Displays detail of a profile||
+|Display self profile details|Account|
+|Displays detail of a profile|Account|
 |Show button to update profile||
+|Displays editable name, email, and phone number fields|Account|
+|Sends updated personal information to the controller|AccountsController|
+|Displays validation errors for invalid information|AccountsController|
+|Displays saved profile information|Account|
 |Show button to toggle notification preferences||
 |Show button to self or admin to delete profile||
 |Show button to admin to delete image on profile||
 
+### ProfileValidator
+|Responsibilities|Collaborators|
+|---|---|
+|Validates name, email, and phone number|AccountsController|
+|Rejects blank names||
+|Checks whether an email address has a valid format||
+|Checks whether a phone number has a valid format||
+|Returns an error message for invalid personal information|AccountsController|
+|Allows valid information to proceed to profile updating|AccountsController|
 
 ## Notifications
 ### Notification
