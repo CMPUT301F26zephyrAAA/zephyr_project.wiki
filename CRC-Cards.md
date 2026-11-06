@@ -245,6 +245,7 @@
 |Holds the booking period of the campsite| |
 |Holds the allowed winner quantity of the campsite||
 |Holds the optional waitlist capacity| |
+|Holds the current entrant count| |
 
 ### LotteryModel
 |Responsibilities|Collaborators|
@@ -254,6 +255,11 @@
 |Updates lottery settings| |
 |Reads a lottery by ID| |
 |Deletes a lottery||
+|Updates registration and booking periods|Lottery|
+|Updates the number of winners|Lottery|
+|Updates the waitlist capacity|Lottery|
+|Updates specific Firestore fields without overwriting entrant count|FirebaseFirestore|
+|Initializes entrant count when creating a lottery|Lottery|
 
 ### LotteryController
 |Responsibilities|Collaborators|
@@ -275,6 +281,8 @@
 |Confirm winning and add reservation| |
 |Get campsite rules and policies| CampsiteModel|
 |Records notification sent| NotificationsModel|
+|Updates the booking period|LotteryModel|
+|Updates lottery settings|LotteryModel|
 
 ### LotteryView
 |Responsibilities|Collaborators|
@@ -294,6 +302,17 @@
 |Shows list of lottery's winners to the owner after the draw| |
 |Shows the number of entrants on the waiting list||
 |Shows the full waiting list to the campsite owner| |
+|Displays registration and booking period inputs|LotteryController|
+|Displays the number of winners input|LotteryController|
+|Displays the waitlist capacity input|LotteryController|
+|Allows owner to enable or disable the lottery|LotteryController|
+
+
+### LotteryCapacityValidator
+|Responsibilities|Collaborators|
+|---|---|
+|Validates the maximum waitlist capacity|Lottery|
+|Checks whether the waitlist capacity is a valid value|LotteryModel|
 
 ## WaitingList
 ### WaitingUser
