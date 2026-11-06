@@ -1,13 +1,21 @@
 **Decided Meeting Times**
+
 Monday 3pm and Thursday during the lab
 
 **Team Leads**
+
 CI setup - Hiral
+
 CRC card updating and cleanup - Kasey
+
 UI code cleanup - Prerna
+
 Backend code cleanup - Timmi
+
 Testing code cleanup - Mehak
+
 UI mockups and storyboards update and cleanup - Hiral
+
 UML checking, cleanup, and updating - Bhav
 
 301 - Code Conventions
