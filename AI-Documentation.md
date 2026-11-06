@@ -5,6 +5,7 @@ Mehak
 Oluwatimileyin
 
 Prerna 
+
 AI-01 : Android Device Identification
 Source : Open AI, ChatGPT
 Prompt : Explain how to use Settings.Secure.getString for this project and specific user story
