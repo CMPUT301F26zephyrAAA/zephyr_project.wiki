@@ -24,4 +24,4 @@ Welcome to the zephyr_project wiki!
 ### Part 3
 [AI Documentation](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/AI-Documentation)
 
-[UML Diagram]()
+[UML Diagram](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UML-Diagram)
