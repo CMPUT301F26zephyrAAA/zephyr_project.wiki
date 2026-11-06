@@ -49,6 +49,13 @@
 |Handles navigation to settings and policy screens|SettingsView, PolicyView|
 |Opens the rating screen for the selected campsite|RatingView|
 |Updates the current account after a notification preference change|Account, SettingsView|
+|Handles navigation to the campsite registration form|CampsiteFormView|
+| Handles navigation to the campsite editing screen using the campsite ID|CampsiteDetailView|
+|Retrieves the selected campsite for editing|CampsiteController|
+|Verifies campsite ownership before displaying the editing form|Account, Campsite|
+|Passes existing campsite information to the editing form|CampsiteFormView|
+|Displays a success message after campsite details are updated|CampsiteFormView|
+|Returns to the previous screen after registration or editing|CampsiteFormView|
 
 ## Campsites
 ### Campsite
