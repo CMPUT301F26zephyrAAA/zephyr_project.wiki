@@ -101,6 +101,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Displays UI to change filters|UserFilter|
+|Adapts filter to user timezone|LocalConverter|
 
 ### QRCodeHandler
 |Responsibilities|Collaborators|
