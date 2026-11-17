@@ -8,7 +8,7 @@ Completed :
 * Testing code cleanup - Mehak
 * UI mockups and storyboards update and cleanup - Hiral
 * UML checking, cleanup, and updating - Bhav
-3. Decided on to do WOW Factor 7
+4. Decided on to do WOW Factor 7
 
 To do:
 1. Mehak & Timi - draft the new user stories for WOW Factor 7 
