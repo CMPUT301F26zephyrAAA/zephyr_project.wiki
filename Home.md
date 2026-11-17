@@ -10,7 +10,7 @@ Welcome to the zephyr_project wiki!
 |psumesh|prernasumesh|
 
 ## Meetings & Discussions 
-[Meeting Minutes](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/Meeting-Minutes)
+[Meeting Minutes (Nov 5th)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/Meeting-Minutes)
 
 ## Project Milestones
 ### Part 1
