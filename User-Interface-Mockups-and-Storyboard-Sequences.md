@@ -5,7 +5,7 @@
 ### CAMPSITE OWNER
 ![Campsite owner Story Board Screen Descriptions](https://github.com/user-attachments/assets/d32bda61-7c7d-4689-8b1b-b2897856b5c4)
 ### ADMIN
-![Admin Story Board Screen Descriptions](https://github.com/user-attachments/assets/e9533671-c06d-4435-ab5b-8b27d348cd1c)
+![Admin Story Board Screen Descriptions](https://github.com/user-attachments/assets/f9597ba8-c0c1-4f0a-87b1-a17548e03549)
 
 # Story Board Use Case Flows: (Project Part 3)
 ### ENTRANT
@@ -13,7 +13,7 @@
 ### CAMPSITE OWNER
 ![Campsite owner storyboard](https://github.com/user-attachments/assets/601c4989-9ac6-4ea9-a0d3-ccf619c8a9b2)
 ### ADMIN
-![Admin storyboard](https://github.com/user-attachments/assets/825f941d-e403-4499-af1a-efd62fc5605e)
+![Admin storyboard](https://github.com/user-attachments/assets/960b484e-15c5-4e0a-aeb9-00f4d223a249)
 
 Please zoom in on the images.
 
