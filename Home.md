@@ -4,7 +4,6 @@ Welcome to the zephyr_project wiki!
 | -------- | --------------- |
 | bhavvija |   bhavsaluja    |
 | hhanda2  |     hiralh      |
-|huitzu|kcstarlight7|
 |mthind|MehakD-28|
 |oalamu|technelle|
 |psumesh|prernasumesh|
