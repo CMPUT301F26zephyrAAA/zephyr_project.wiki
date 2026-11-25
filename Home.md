@@ -19,11 +19,11 @@ Welcome to the zephyr_project wiki!
 ### Part 2
 [CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
 
-[UI Mockups and Storyboard Sequences](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/User-Interface-Mockups-and-Storyboard-Sequences)
+[UI Mockups and Storyboard Sequences (Project Part 2)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/User-Interface-Mockups-and-Storyboard-Sequences)
 
 [User Stories](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/issues)
 ### Part 3
-[UI Mockups and Storyboard Sequences](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UI-Mockups-and-Storyboard-Sequences-(Project-Part-3))
+[UI Mockups and Storyboard Sequences (Project Part 3)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UI-Mockups-and-Storyboard-Sequences-(Project-Part-3))
 
 [AI Documentation](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/AI-Documentation)
 
