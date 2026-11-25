@@ -30,3 +30,4 @@ Welcome to the zephyr_project wiki!
 [UML Diagram](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UML-Diagram)
 
 ### Part 4
+[UI Mockups and Storyboard Sequences (Project Part 4)]()
