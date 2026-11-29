@@ -30,3 +30,8 @@ Welcome to the zephyr_project wiki!
 
 ### Part 4
 [UI Mockups and Storyboard Sequences (Project Part 4)]()
+
+[AI Documentation]()
+
+[UML Diagram]()
+
