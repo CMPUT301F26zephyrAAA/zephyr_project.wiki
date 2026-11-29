@@ -6,7 +6,7 @@ Monday 3pm and Thursday during the lab
 
 CI setup - Hiral
 
-CRC card updating and cleanup - Kasey
+CRC card updating and cleanup - Bhav
 
 UI code cleanup - Prerna
 
