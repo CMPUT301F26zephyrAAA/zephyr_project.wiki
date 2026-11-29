@@ -2,7 +2,7 @@ Completed :
 1. All user stories assigned
 2. Decided that our team deadline would be November 28th
 3. Decided Team Heads
-* CRC card updating and cleanup - Kasey
+* CRC card updating and cleanup - Bhav
 * UI code cleanup - Prerna
 * Backend code cleanup - Timmi
 * Testing code cleanup - Mehak
