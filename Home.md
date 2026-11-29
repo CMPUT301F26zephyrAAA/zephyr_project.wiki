@@ -28,10 +28,14 @@ Welcome to the zephyr_project wiki!
 
 [UML Diagram](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UML-Diagram)
 
+[CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
+
 ### Part 4
 [UI Mockups and Storyboard Sequences (Project Part 4)]()
 
 [AI Documentation]()
 
 [UML Diagram]()
+
+[CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
 
