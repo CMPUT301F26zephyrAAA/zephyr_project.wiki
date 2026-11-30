@@ -682,7 +682,8 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Verify admin access and revocation state and manage authorized role changes.|adminAccess.js, adminRoles.js, Firebase Authentication, Firestore|
-|Process profile deletion, owner-privilege removal and campsite removal, check affected bookings and preserve retained history.|accountActions.js, Firestore transactions, Firebase Storage|
+|Process profile deletion and owner-privilege removal, check affected bookings and preserve retained history.|accountActions.js, Firestore transactions, Firebase Storage|
+|Remove a campsite and cancel current and upcoming reservations in one transaction. Cancel active single-campsite lotteries and outstanding waitlist entries, keep shared lotteries open at their remaining sites, and preserve historical records. Send the owner and each affected entrant one notice covering their changes, subject to notification preferences.|accountActions.js, Firestore transactions|
 |Validate the selected version of an image, rating or review before removal and update the affected references or rating average.|imageModeration.js, accountActions.js, Firestore, Firebase Storage|
 
 ### AdminMessageLogsController and AdminMessageLogsModel
