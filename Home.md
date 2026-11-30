@@ -25,7 +25,7 @@
 [CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
 
 ### Part 4
-[UI Mockups and Storyboard Sequences (Project Part 4)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/User-Interface-Mockups-and-Storyboard-Sequences-(part-4))
+[UI Mockups and Storyboard Sequences (Project Part 4)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UI-Mockups-and-Storyboard-Sequences-(Project-Part-4))
 
 [AI Documentation](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/AI-Documentation)
 
