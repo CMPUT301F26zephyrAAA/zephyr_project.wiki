@@ -1,4 +1,4 @@
-# Story Board Screen Descriptions: (Project Part 4)
+# Story Board Screen Descriptions
 
 ### ENTRANT
 ![Entrant Story Board Screen Descriptions](https://github.com/user-attachments/assets/1724bd68-b6f6-42ef-9292-f7fe7c9a61ad)
@@ -9,7 +9,7 @@
 ## ACCESSIBILITY MODE
 ![Accessibility Mode Story Board Screen Descriptions](https://github.com/user-attachments/assets/c7b4f604-bc6d-4fa3-a9fd-2a0515a8a768)
 
-# Story Board Use Case Flows: (Project Part 4)
+# Story Board Use Case Flows
 ### ENTRANT
 ![Entrant storyboard](https://github.com/user-attachments/assets/41123d95-6149-4f2d-a569-642e41ec39e9)
 ### CAMPSITE OWNER
