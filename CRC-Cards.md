@@ -396,3 +396,439 @@
 |---|---|
 |Show the entrant's joined lotteries or the owner's lotteries, group them by status and open the selected lottery.|Account, Lottery, WaitingListModel, navigation callbacks|
 
+## WaitingList
+
+### WaitingUser
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the waiting list registration ID|DataHolder|
+|Holds the lottery ID and entrant account ID|None|
+|Holds the join timestamp|None|
+|Holds the draw status, backup position and resolved entrant name when available|None|
+
+### WaitingListGateway
+
+|Responsibilities|Collaborators|
+|---|---|
+|Defines operations for checking waiting list membership|WaitingListController|
+|Defines operations for joining and leaving a waiting list|WaitingListController|
+|Allows waiting list storage implementations to be substituted|WaitingListModel|
+
+### WaitingListModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Implements waiting list operations|WaitingListGateway|
+|Creates a consistent registration ID from lottery and account IDs|None|
+|Checks existing waiting list membership|Firestore|
+|Verifies the lottery exists and registration is open|Firestore, WaitingListValidator|
+|Verifies the account exists and is not pending deletion|Firestore|
+|Checks capacity and prevents duplicate registration|Firestore, WaitingListValidator|
+|Creates a timestamped waiting list entry and increments entrant count in the same transaction|Firestore, WaitingUser|
+|Removes an entry and decrements entrant count in the same transaction|Firestore|
+|Prevents departure when the stored drawCompleted flag is true|Firestore|
+|Reports operation results through callbacks|WaitingListGateway|
+|Observes joined lottery IDs for the current entrant.|Firestore, ListenerRegistration|
+
+### WaitingListController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Validates required lottery and account IDs|None|
+|Requests waiting list membership checks|WaitingListGateway|
+|Delegates waiting list joining and departure|WaitingListGateway|
+|Forwards successful results and errors to the requesting screen|WaitingListGateway|
+
+### WaitingListValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks whether the current time is within the registration period|None|
+|Checks whether an entrant has already joined|None|
+|Determines whether registration is allowed from time and membership information|None|
+|Checks whether entrant count is below a configured capacity|None|
+
+### LotteryWaitlistModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Observes changes to the selected lottery's list and requests the authorized owner projection, including entrant names and draw positions.|LotteryWaitlistSource, Firestore, getOwnerLotteryWaitlist|
+
+### OwnerLotteryWaitlistScreen
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays and filters the owner's list by entrant and status, including winner and backup positions.|LotteryWaitlistSource, waitlist presenter, owner waitlist entries|
+
+### getOwnerLotteryWaitlist
+
+|Responsibilities|Collaborators|
+|---|---|
+|Verifies the caller owns the lottery’s primary campsite and has active owner privileges before returning the waitlist with entrant display names and draw positions.|Firebase Authentication, Firestore, lottery, campsite, account and waiting-list documents|
+
+## Reservations
+
+### ReservedUser
+
+|Responsibilities|Collaborators|
+|---|---|
+|Carries the entrant, campsite and lottery IDs, booked dates, guest count, saved price and booking time zone used by My Trips.|Date, ReservationsModel|
+|Carries cancellation time and actor, rejection and refund status, and the original campsite name and policy when available.|Date, ReservationReceipt, CancellationReceipt|
+
+### ReservationsModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Reads the entrant's reservations and maps compatible Firestore records into trip data.|Firestore, ReservedUser|
+|Loads the authorized owner's bookings and rules acknowledgment status, together with server time.|listOwnerReservations, OwnerReservation, OwnerReservationList|
+|Requests entrant cancellation or owner rejection and reports the saved result.|cancelEntrantReservation, rejectOwnerReservation|
+
+### ReservationsController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Loads and observes trips, requests entrant cancellation or owner rejection and reconciles uncertain cancellation results.|ReservationsModel, ReservedUser|
+|Separates active and past trips using booking status and checkout time. Sorts closed trips by when the booking ended.|ReservedUser, ReservationsModel|
+
+### MyTripsNavigation
+
+|Responsibilities|Collaborators|
+|---|---|
+|Opens the selected trip, chat, map and receipt and preserves the selected tab when returning to the list.|ReservationsController, ReservationsModel, ReservationDetailsView, ReservationChatScreen|
+|Confirms entrant cancellation, reconciles uncertain results with Firestore and shows the saved cancellation receipt.|ReservationsModel, CancellationReceipt, CancellationConfirmationView|
+
+### ReservationOfferController and ReservationOfferModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Expose the booking gateway, read current availability and rules for the selected site, and refresh when availability changes.|ReservationBookingGateway, Firestore, listLotteryBookingAvailability|
+|Submit the selected dates, guest count and acknowledgment or decline the winning offer. Return the saved result or an error.|confirmLotteryBooking, declineLotteryOffer, ReservationConfirmation|
+|Reads stored draw status and requests a decline. The trusted decline handler promotes the next eligible backup and retains queue order.|Firestore, declineLotteryOffer, draw and waiting-list documents|
+
+### LotteryBookingPicker
+
+|Responsibilities|Collaborators|
+|---|---|
+|Lets a winner select an available campsite and valid stay dates. Rechecks availability and resets the acknowledgment when the rules version changes.|LotteryBookingPickerController, ReservationBookingGateway, LotteryBookingAvailability, CampsiteBookingRules|
+|Enables confirmation after required input and acknowledgment and displays the confirmed result or a recoverable error.|ReservationBookingGateway, ReservationConfirmation, CalendarDateStatus|
+
+### Booking and shared-lottery functions in sharedLotteries.js
+
+|Responsibilities|Collaborators|
+|---|---|
+|Validate the authenticated winner's offer, participating site, calendar-day boundaries, party size, rules version and conflicts before booking.|Firebase Authentication, Firestore transaction, lottery, campsite and reservation documents|
+|Save the acknowledgment, entrant and reservation IDs, server timestamp, booked price, time zone and guest count with the reservation and consume the offer.|Firestore transaction, reservation confirmation helpers|
+|Coordinate shared-campsite invitations and accept or decline the invited owner's participation.|Firebase Authentication, Firestore, lottery and campsite documents|
+
+### OwnerReservation and owner reservation screens
+
+|Responsibilities|Collaborators|
+|---|---|
+|Carry the entrant and campsite details, stay dates, acknowledgment status and cancellation information returned to the owner.|OwnerReservationList, ReservationsModel|
+|Display the owner's reservation list, calendar and selected booking and offer authorized rejection and messaging actions.|OwnerReservationsScreen, OwnerBookingCalendarView, OwnerReservationDetailsView, ReservationsModel, ReservationChatScreen|
+
+### ReservationReceipt and CancellationReceipt
+
+|Responsibilities|Collaborators|
+|---|---|
+|Build confirmation and cancellation details from the saved booking, including the original site, stay dates and price when present.|ReservationConfirmation, ReservedUser, Campsite|
+|Supply the displayed values and CSV data for the selected receipt. Use the booking's time zone for stay dates when recorded.|ReservationConfirmationDialog, CancellationConfirmationView, ReservationCsvDownload|
+
+### ReservationCsvDownload
+
+|Responsibilities|Collaborators|
+|---|---|
+|Writes the selected receipt's CSV to the destination chosen on the device and reports the save result.|Android Storage Access Framework, ContentResolver, receipt data|
+
+### ReservationOfferValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Tests whether a winner may decline, a queued entrant may be promoted and there is room for a replacement offer.|Lottery and waitlist status values|
+
+### LotteryWinReservationScreen
+
+|Responsibilities|Collaborators|
+|---|---|
+|Opens the winning offer for the specified lottery, shows the available campsites and routes the entrant to booking or decline.|Account, Lottery, ReservationOfferController, LotteryBookingPicker|
+
+## Accounts
+
+### Account
+
+|Responsibilities|Collaborators|
+|---|---|
+|Carries the profile ID derived from Firebase Auth, contact fields, stored roles, notification preference and profile image references.|DataHolder, AccountsModel|
+|Provides the roles the app can display using the supplied admin-access result and set of revoked owners.|Account, verified admin-access flag, revoked owner IDs|
+
+### AccountsModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Reuses the Firebase Auth session or signs in anonymously, then loads or creates the matching `auth_<uid>` profile.|Firebase Authentication, Firestore, Account|
+|Saves contact and notification preferences, observes profiles and revocations and looks up the site's owner name.|Firestore, Account, getAccountDisplayName|
+|Saves a replacement profile image reference and tracks the old Storage object until cleanup succeeds.|Firestore transaction, Firebase Storage, Account|
+|Requests profile deletion, owner-privilege removal and admin-role changes from the backend.|deleteProfile, removeOwnerPrivileges, manageAdminRoles|
+
+### AccountsController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Initializes the authenticated account, refreshes verified admin access and requests the campsite owner's display name.|AccountsModel, Account|
+|Validates personal information and routes edits, photo operations, notification preferences and self-deletion.|ProfileValidator, AccountsModel, Account|
+|Validates the actor and target for admin profile operations and forwards success or failure.|Account, AccountsModel|
+
+### AccountsView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays profile, contact, photo, policy and settings options and returns profile changes to navigation.|Account, AccountProfilePage, AccountsController, navigation callbacks|
+|Uses the Android photo picker for profile updates and checks affected reservations before confirming self-deletion.|Android Photo Picker, AccountsController, AccountsModel|
+
+### ProfileValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the name is not blank|None|
+|Checks email address format|None|
+|Checks phone number format|None|
+|Returns a validation error or indicates the information is valid|None|
+
+### SettingsView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Saves the current account's notification preference and displays pending or failed saves.|Account, AccountsController|
+|Switches accessibility mode independently and applies the device preference across role changes.|AccessibilityModel, navigation callbacks|
+
+### PolicyView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays the app policy and guidelines|Android String Resources|
+|Allows the policy content to scroll|Compose ScrollState|
+|Requests Back navigation|navigation callback|
+
+### RoleSelectionMenu and RoleMenuWithSwitcher
+
+|Responsibilities|Collaborators|
+|---|---|
+|Display the available roles and switch the active role while preserving the signed-in account.|Account, CampsitesNavigation, RoleHomeMenu|
+
+### MakeAdminScreen
+
+|Responsibilities|Collaborators|
+|---|---|
+|Loads authorized accounts and submits changes to administrator access.|AccountsModel, manageAdminRoles|
+
+## Administration
+
+### Admin navigation
+
+|Responsibilities|Collaborators|
+|---|---|
+|Provides the admin menu and routes for browsing campsites, profiles, images, ratings, message logs and notification logs.|RoleHomeMenu, adminNavigation, NavHostController|
+
+### AdminCampsiteListView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays the admin campsite list with images, owner display names and navigation to a selected site.|Campsite, supplied owner names, image loader, navigation callbacks|
+
+### AdminBrowseProfileView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Observes profiles and owner revocations, loads a selected account and displays its role and image.|Account, AccountsModel, AccountsController|
+|Confirms eligible owner-privilege removal and profile deletion. Keeps failed operations on screen for the admin.|Account, AccountsController|
+
+### AdminImage
+
+|Responsibilities|Collaborators|
+|---|---|
+|Identifies the parent record and selected image, including a compressed-image index or storage generation and upload time when available.|Date, AdminImageModerationModel|
+
+### AdminBrowseImageView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Builds the profile and campsite image list, supplies metadata and submits the selected moderation request.|Account, Campsite, AdminImage, AccountsModel, AdminImageModerationModel|
+
+### AdminImageBrowser
+
+|Responsibilities|Collaborators|
+|---|---|
+|Filters the images, displays previews and available upload dates, and confirms removal of the selected item.|AdminImage, StorageImage, AdminCompressedImage, moderation callback|
+
+### StorageImage
+
+|Responsibilities|Collaborators|
+|---|---|
+|Resolves an image path using the supplied asynchronous loader|CampsiteController|
+|Displays the resolved image|Coil|
+|Displays loading and missing-image feedback|None|
+|Ignores image callbacks after the component leaves the screen|Compose DisposableEffect|
+
+### AdminImageModerationModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Loads Storage creation metadata and generation when available. Submits the selected image identity for server-side moderation.|AdminImage, Firebase Storage, moderateUploadedImage|
+
+### Admin account and moderation functions
+
+|Responsibilities|Collaborators|
+|---|---|
+|Verify admin access and revocation state and manage authorized role changes.|adminAccess.js, adminRoles.js, Firebase Authentication, Firestore|
+|Process profile deletion, owner-privilege removal and campsite removal, check affected bookings and preserve retained history.|accountActions.js, Firestore transactions, Firebase Storage|
+|Validate the selected version of an image, rating or review before removal and update the affected references or rating average.|imageModeration.js, accountActions.js, Firestore, Firebase Storage|
+
+### AdminMessageLogsController and AdminMessageLogsModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Apply combined message filters, page results, handle access or load errors and discard superseded searches.|AdminMessageLogFilters, AdminMessageLogsModel, listAdminMessageLogs|
+|Show newest-first owner-to-entrant message records and their details, including historical records.|MessageLogsScreen, AdminMessageLogsController, AdminMessageLog|
+
+### AdminNotificationLogsModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Requests an admin-authorized search by notification filters and decodes delivery outcomes and paging information.|searchAdminNotificationLogs, AdminNotificationLogFilters, AdminNotificationLogPage|
+
+### NotificationLogsScreen
+
+|Responsibilities|Collaborators|
+|---|---|
+|Collects log filters, loads pages and displays the selected notification and delivery details.|AdminNotificationLogsModel, AdminNotificationLog|
+
+### AdminRatingGateway and AdminRatingsScreen
+
+|Responsibilities|Collaborators|
+|---|---|
+|Expose observable feedback and removal operations for the admin ratings and reviews screen.|AdminRatingGateway, RatingModel|
+|Display the selected feedback and confirm version-checked removal of a rating or its review.|AdminRatingsScreen, AdminRatingGateway, removeCampsiteFeedback, removeCampsiteReview|
+
+### Administrator log functions
+
+|Responsibilities|Collaborators|
+|---|---|
+|Authorize each search for message and notification history. Return matching records and paging information to the admin screens.|adminMessageLogs.js, adminNotificationLogs.js, indexedNotificationLogs.js, Firebase Authentication, Firestore|
+
+## Notifications
+
+### ReceivedLotteryNotification and SentLotteryNotification
+
+|Responsibilities|Collaborators|
+|---|---|
+|Carry the received event or owner's saved send, its ID, text, timestamp and related booking or lottery information when present.|LotteryNotificationModel|
+|Represent the detail of an owner's send, including intended recipients, saved display names and delivery results.|SentLotteryNotificationDetails, SentLotteryNotificationRecipient|
+
+### LotteryNotificationModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Loads eligible recipients and submits an owner message for the selected waitlist.|LotteryNotificationRecipient, Firebase callable functions|
+|Loads the entrant inbox, owner's sent history and recipient details for a selected send.|ReceivedLotteryNotification, SentLotteryNotification, SentLotteryNotificationDetails, Firebase callable functions|
+
+### LotteryNotificationController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Validates the owner's message and recipient selection and coordinates sending, retry and history requests.|LotteryNotificationModel, LotteryNotificationRecipient|
+
+### Lottery notification screens
+
+|Responsibilities|Collaborators|
+|---|---|
+|Compose a message for all or selected waitlist entrants. Show the resulting send status.|NotifyLotteryEntrantsScreen, LotteryNotificationController|
+|Show the entrant inbox and open a saved booking confirmation from its notice.|LotteryNotificationsScreen, LotteryNotificationController, reservation receipt|
+|Show the owner's sent messages and per-recipient outcomes, including opt-outs and failed sends.|SentLotteryNotificationsScreen, SentLotteryNotificationDetailsScreen, LotteryNotificationController|
+
+### lotteryNotifications.js
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the sending owner's authority and current waitlist membership, honors recipient preferences and writes inbox entries and a send history with server time.|Firebase Authentication, Firestore, lottery and account documents|
+|Returns received notifications and owner-scoped send history and recipient details.|Firestore, Firebase Authentication|
+
+### lotteryWinnerPush.js
+
+|Responsibilities|Collaborators|
+|---|---|
+|Handles draw creation, backup promotions and registration of a device token. Rechecks preference, offer validity, prior booking and previous deliveries.|Cloud Functions Firestore triggers, registerLotteryPushToken, Firestore|
+|Sends an eligible winner push from the backend and records the result for retry and deduplication.|Firebase Admin Messaging, Firebase Cloud Messaging, Firestore|
+
+### LotteryWinMessagingService and LotteryWinPush
+
+|Responsibilities|Collaborators|
+|---|---|
+|Register refreshed device tokens and handle incoming winner messages in the Android app.|FirebaseMessagingService, registerLotteryPushToken, Firebase Auth|
+|Check the account, preference, permission and delivery ID before posting. A tap opens the associated lottery offer.|NotificationManager, PendingIntent, LotteryWinDestination, MainActivity|
+
+### Reservation confirmation notifications
+
+|Responsibilities|Collaborators|
+|---|---|
+|Post local booking and cancellation notifications when the account has opted in and Android allows them. Deduplicate cancellation notification attempts on the device.|Account, Android notification permission, NotificationManagerCompat, SharedPreferences|
+
+## Messages
+
+### ReservationMessage and ReservationChatSession
+
+|Responsibilities|Collaborators|
+|---|---|
+|Represent a chat message and the signed-in participant's session for a reservation. Preserve sender, text and server timestamp for chronological display.|Timestamp, ReservationChatModel, Firestore DocumentReference|
+
+### ReservationChatModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Opens or initializes the conversation for the selected reservation using the authenticated entrant or campsite owner.|Firebase Auth, Firestore, ReservedUser, ReservationChatSession|
+|Submits a message with sender, recipient and reservation identity. Observes messages ordered by sentAt and reports send failures.|Firestore transaction, Firestore security rules, ReservationMessage, ListenerRegistration|
+|Observes unread status and advances the participant's read receipt when messages are seen.|Firestore, ReservationChatSession, Timestamp|
+
+### ReservationChatScreen
+
+|Responsibilities|Collaborators|
+|---|---|
+|Listens to the selected conversation, renders sender and time, sends text and displays errors. Removes listeners when the screen closes.|ReservationChatModel, ReservationChatSession, ReservationMessage|
+
+### ReservationUnreadBadge and OwnerReservationReplies
+
+|Responsibilities|Collaborators|
+|---|---|
+|Observe conversation changes for reservation rows and show unread activity. Open the owner's selected reservation conversation from replies.|ReservationChatModel, ReservedUser, navigation callbacks|
+
+## Accessibility
+
+### AccessibilityModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Loads and updates the single Accessibility Mode preference shared by all role screens.|AccessibilityPreferenceStore, SettingsView|
+
+### SharedPreferencesAccessibilityStore
+
+|Responsibilities|Collaborators|
+|---|---|
+|Persists the chosen accessibility setting across app restarts on the same device.|AccessibilityPreferenceStore, Android SharedPreferences|
+
+### ZephyrCampsitesTheme
+
+|Responsibilities|Collaborators|
+|---|---|
+|Applies the accessibility palette, text scaling and component sizing for the current light or dark theme.|AccessibilityModel, Compose MaterialTheme, app theme components|
+
+### CalendarDateStatus
+
+|Responsibilities|Collaborators|
+|---|---|
+|Provides the available, booked, unavailable and selected labels and symbols used on booking dates and in legends.|CalendarDateMarker, CalendarDateLegend, Android string resources|
+
+### CalendarDateMarker and CalendarDateLegend
+
+|Responsibilities|Collaborators|
+|---|---|
+|Render a visible status symbol and explain it in the legend. The calendar cell supplies the spoken status so its symbol is not announced twice.|CalendarDateStatus, Compose semantics, booking calendars|
