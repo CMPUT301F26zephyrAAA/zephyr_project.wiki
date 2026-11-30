@@ -1,4 +1,3 @@
-Welcome to the zephyr_project wiki!
 ## Members
 |   CCID   | Github Username |
 | -------- | --------------- |
@@ -6,11 +5,6 @@ Welcome to the zephyr_project wiki!
 | hhanda2  |     hiralh      |
 |oalamu|technelle|
 |psumesh|prernasumesh|
-
-## Meetings & Discussions 
-[Meeting Minutes (Nov 5th)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/Meeting-Minutes)
-
-[Meeting Minutes (Nov 16th)](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/Meeting-Minutes-(Nov-16th,-2026))
 
 ## Project Milestones
 ### Part 1
