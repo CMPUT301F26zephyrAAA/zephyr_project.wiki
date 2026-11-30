@@ -202,3 +202,197 @@
 |Displays connection feedback when map loading fails|WebViewClient|
 |Releases the browser when the map leaves the screen|WebView|
 |Shows Retry map after a load failure and reloads the saved pin. Monitors visible tiles where the WebView supports viewport checks.|WebViewClient, WebView, CampsiteMapLocation|
+
+### ImageCompressionUtil
+
+|Responsibilities|Collaborators|
+|---|---|
+|Decodes a selected image and produces a bounded JPEG for storage. Reports a failure if the selection cannot be decoded or reduced to the limit.|Android ContentResolver, BitmapFactory, Bitmap|
+
+### CampsiteMapLocation
+
+|Responsibilities|Collaborators|
+|---|---|
+|Validates latitude and longitude and rejects the legacy zero-coordinate placeholder|None|
+|Builds the OpenStreetMap URL with marker coordinates and surrounding bounds|None|
+|Formats coordinates consistently across device locales|Locale|
+
+## Ratings
+
+### CampsiteRating
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the qualifying reservation ID|None|
+|Holds the selected or previously saved score|None|
+|Holds an optional written review|None|
+|Carries the submitting account ID and last update time when available.|Timestamp|
+
+### RatingGateway
+
+|Responsibilities|Collaborators|
+|---|---|
+|Defines the operation for loading rating eligibility and an existing rating|CampsiteRating|
+|Defines the operation for submitting or replacing a rating|CampsiteRating|
+|Allows rating storage implementations to be substituted without changing the controller|RatingController, RatingModel|
+|Defines observation and submission of written reviews and observation of rating eligibility.|RatingController, RatingModel, CampsiteRating|
+
+### RatingValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks a reservation belongs to the requested account and campsite|ReservedUser|
+|Checks that a non-cancelled reservation has valid dates and has ended|ReservedUser|
+|Checks submitted rating values are between 1 and 5|None|
+|Calculates rating values when adding a first rating or replacing a previous contribution|None|
+
+### RatingModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Loads and observes eligibility, the entrant's existing submission and public reviews.|RatingGateway, Firestore, ReservedUser, RatingValidator, CampsiteRating|
+|Sends scores and written reviews to the trusted feedback writer.|RatingGateway, Firebase Functions, saveCampsiteFeedback|
+|Observes feedback for moderation and submits removal of the selected rating or review.|AdminRatingGateway, Firestore, Firebase Functions|
+
+### RatingController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks the current account is an identified entrant|Account|
+|Validates campsite, account, and reservation IDs|CampsiteRating|
+|Validates the score and trims the optional review|CampsiteRating|
+|Requests eligibility and existing rating information|RatingGateway|
+|Submits the entrant's rating and forwards results to the view|RatingGateway, CampsiteRating|
+|Observes published reviews and submits a written review for the eligible entrant.|RatingGateway, Account, CampsiteRating|
+
+### RatingView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Offers rating access only after a qualifying completed stay|RatingController, Account|
+|Displays the campsite name|Campsite|
+|Loads the entrant's existing score and review|RatingController, CampsiteRating|
+|Collects a score from 1 to 5 and an optional written review|CampsiteRating|
+|Preserves entered values during screen recreation|SavedState|
+|Displays eligibility, loading, saving, and error feedback|RatingController|
+|Allows failed eligibility checks to be retried|RatingController|
+|Requests Back navigation after saving or when Back is pressed|navigation callback|
+
+### CampsiteReviews
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays published reviews and lets the eligible entrant submit or edit their own written review.|RatingController, Account, CampsiteRating|
+
+## Filters
+
+### UserFilter
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the search string|None|
+|Holds the optional device location and distance limit|Location|
+|Holds the optional selected date range|Date|
+|Holds the requested guest count|None|
+|Resets filters, including clearing selected dates|None|
+
+### UserFilterManager
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays and updates location, date, and guest filters|UserFilter|
+|Requests location permission and obtains device location|PermissionHandlers, FusedLocationProviderClient|
+|Converts confirmed date selections to the device time zone|LocalConverter|
+|Leaves dates unset until the user confirms a date range|UserFilter|
+|Restricts guest input to digits|DigitOnlyInputTransformation|
+|Displays invalid guest-count feedback|UserFilter|
+|Resets filter inputs and selected dates|UserFilter|
+
+## Lottery
+
+### Lottery
+
+|Responsibilities|Collaborators|
+|---|---|
+|Holds the lottery ID and name|DataHolder|
+|Holds the associated campsite ID|None|
+|Holds registration start and end timestamps|None|
+|Holds booking start and end timestamps|None|
+|Holds the configured number of winners|None|
+|Holds the optional waiting list capacity and current entrant count|None|
+|Holds participating campsite IDs for a multiple-campsite lottery|None|
+|Holds draw status and timestamps|None|
+
+### LotteryModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Observes lottery records and resolves the lottery for the selected campsite.|FirebaseConnector, Lottery, ListenerRegistration|
+|Requests creation or changes to lottery settings and manages invitations to shared lotteries.|LotteryValidator, Firebase Functions, saveLotterySettings, listSharedLotteryInvitations, respondToSharedLotteryInvitation|
+
+### LotteryController
+
+|Responsibilities|Collaborators|
+|---|---|
+|Finds the relevant lottery and coordinates creation and edits.|Lottery, LotteryModel|
+|Returns validation errors and save results to owner screens.|LotteryModel|
+
+### LotteryView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Collects lottery settings and participating campsites and displays validation and save results.|LotteryController, Lottery, Campsite|
+|Displays lottery details and opens the selected waitlist or notification workflow.|Lottery, navigation callbacks|
+
+### LotteryValidator
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks a campsite ID is supplied|None|
+|Checks registration start and end timestamps are ordered correctly|None|
+|Checks booking start and end timestamps are ordered correctly|None|
+|Checks booking periods do not overlap another lottery for the same campsite|None|
+|Checks registration ends before booking begins|None|
+|Checks whether registration has started before allowing restricted edits|None|
+|Checks registration starts in the future|None|
+|Checks the winner count is positive|None|
+
+### lotteryValidation.js
+
+|Responsibilities|Collaborators|
+|---|---|
+|Checks waitlist capacity against current settings, registration timing and entrant count before accepting a write.|lotteryActions.js, sharedLotteries.js|
+
+### automaticLotteryDraw
+
+|Responsibilities|Collaborators|
+|---|---|
+|Runs every minute in Cloud Functions for Firebase, including while Android is closed. Finds ended registrations that still need a draw.|Cloud Scheduler, Firebase Admin SDK, Firestore|
+|Claims eligible draws and invokes the server draw logic with a distinct attempt ID.|Firestore, draw helpers in index.js|
+
+### Draw processing in index.js
+
+|Responsibilities|Collaborators|
+|---|---|
+|Reads eligible entrants, selects distinct winners and orders the backups. Saves the result and marks the draw complete with concurrency checks.|Lottery and waiting-list documents, Firestore transactions, selectWinners|
+|Records result notifications. A new draw result is the trigger for winner pushes.|Firestore, sendLotteryWinnerPush|
+|Leaves draw outcomes available to the app independently of the recipient’s push preference.|Firestore, lottery draw and waiting-list documents|
+
+### SharedLotteryInvitationsView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Displays invitations for a campsite owner and passes the owner's accept or decline decision to the lottery flow.|LotteryModel, SharedLotteryInvitation, Campsite|
+
+### LotteryDrawModel
+
+|Responsibilities|Collaborators|
+|---|---|
+|Provides Android methods for checking readiness, claiming a draw and saving a result. The scheduled production entry point is automaticLotteryDraw.|Lottery, LotteryDraw, WaitingUser, Firestore|
+
+### JoinedLotteriesView and OwnerLotteriesView
+
+|Responsibilities|Collaborators|
+|---|---|
+|Show the entrant's joined lotteries or the owner's lotteries, group them by status and open the selected lottery.|Account, Lottery, WaitingListModel, navigation callbacks|
+
