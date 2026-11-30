@@ -33,9 +33,9 @@ Welcome to the zephyr_project wiki!
 ### Part 4
 [UI Mockups and Storyboard Sequences (Project Part 4)]()
 
-[AI Documentation]()
+[AI Documentation](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/AI-Documentation)
 
-[UML Diagram]()
+[UML Diagram](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/UML-Diagram)
 
 [CRC Cards](https://github.com/CMPUT301F26zephyrAAA/zephyr_project/wiki/CRC-Cards)
 
