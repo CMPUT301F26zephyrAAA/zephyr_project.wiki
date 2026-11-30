@@ -28,7 +28,7 @@
 
 ## 08. Search and date filters
 
-![Search and date filters](https://github.com/user-attachments/assets/ca0b54a0-500e-4f76-ba39-6e24c2b02e30)
+![Search and date filters](https://github.com/user-attachments/assets/3403c033-bfa1-497d-acd6-5a905c40da5e)
 
 ## 09. Campsite details and QR
 
