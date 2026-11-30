@@ -22,10 +22,10 @@
 
 ### PermissionHandlers
 
-|Responsibilities|Collabora tors|
+|Responsibilities|Collaborators|
 |---|---|
 |Creates a launcher for requesting location permissions|ActivityResultContracts, ManagedActivityResultLauncher|
-|Obtains the device location after permission is granted|FusedLocationProviderClient|
+|Requests the current device location for the active distance filter, cancels outdated requests, and reports the result or permission denial.|UserFilter, FusedLocationProviderClient, CancellationTokenSource, result and denial callbacks|
 |Creates a launcher for choosing where to save an image|ActivityResultContracts, ManagedActivityResultLauncher|
 |Writes a supplied image to the selected device destination|ImageBitmap, ContentResolver|
 |Reports a successful QR export only after the PNG encoder writes to the chosen destination.|ContentResolver, ImageBitmap, writeQrExport|
@@ -103,7 +103,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Validates registration and edit inputs and checks the acting account owns the campsite before editing.|CampsiteValidator, CampsiteFormInput, CampsiteFormErrors, Account, CampsiteModel|
-|Matches name, location, dates and guest count and combines matching campsites with occupied-site results for a date search.|UserFilter, Location, Campsite, CampsiteModel|
+|Matches name, dates and guest count, applies the selected kilometre radius using the device and campsite locations, and combines results with occupied campsites for a date search.|UserFilter, Location, GeoPoint, Campsite, CampsiteModel|
 |Requests campsite and image changes and forwards success or errors to the screen.|Account, CampsiteModel|
 
 ### campsiteAvailability.js
@@ -183,7 +183,8 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Displays campsite results, previews and loading or empty states. Preserves the applied search when the entrant returns from details.|Campsite, CampsiteController, UserFilter|
-|Opens the filter controls and forwards a selected campsite to navigation.|UserFilterManager, FusedLocationProviderClient, navigation callbacks|
+|Opens the filter controls and forwards a selected campsite to navigation.|UserFilterManager, navigation callbacks|
+|Requests the device location when a radius is selected and shows the search status while waiting, after denial, or when location is unavailable.|UserFilter, PermissionHandlers, FusedLocationProviderClient|
 
 ### MyCampsitesView
 
@@ -291,7 +292,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Holds the search string|None|
-|Holds the optional device location and distance limit|Location|
+|Holds the observable device location and selected radius in kilometres, and indicates whether a distance filter is active.|Location, Compose mutable state|
 |Holds the optional selected date range|Date|
 |Holds the requested guest count|None|
 |Resets filters, including clearing selected dates|None|
@@ -301,7 +302,7 @@
 |Responsibilities|Collaborators|
 |---|---|
 |Displays and updates location, date, and guest filters|UserFilter|
-|Requests location permission and obtains device location|PermissionHandlers, FusedLocationProviderClient|
+|Reports the selected radius in kilometres to the browse screen.|onDistanceSelected callback supplied by CampsiteSummaryView|
 |Converts confirmed date selections to the device time zone|LocalConverter|
 |Leaves dates unset until the user confirms a date range|UserFilter|
 |Restricts guest input to digits|DigitOnlyInputTransformation|
